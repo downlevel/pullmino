@@ -10,15 +10,16 @@ Due livelli con compiti separati:
 Ogni skill chiede i dati alla CLI (`pullmino context`, `pullmino tour --json`), poi scrive un elenco di operazioni che `pullmino apply` applica ai sei file markdown. Le skill non modificano mai la memoria direttamente. Le regole sono in `skills/_shared/FORMAT.md`.
 
 ## Moduli
-<!-- pm:id=moduli hash=3d167869 -->
+<!-- pm:id=moduli hash=0424b50b -->
 Skill:
 - `skills/pullmino-bootstrap/SKILL.md` – prima memoria di un progetto, anche esistente: scansione, storia git, intervista, scrittura.
 - `skills/pullmino-wrap/SKILL.md` – chiusura di sessione: unico momento in cui la memoria viene aggiornata. Ha una modalità `--auto` senza domande.
 - `skills/pullmino-tour/SKILL.md` – briefing di rientro, in sola lettura.
-- `skills/_shared/FORMAT.md` – regole comuni e sintassi delle operazioni. `skills/_shared/templates/` – modelli dei sei file.
+- `skills/_shared/FORMAT.md` – regole comuni e sintassi delle operazioni. `skills/_shared/templates/en/` e `skills/_shared/templates/it/` – modelli dei sei file, uno per lingua.
 
 CLI:
-- `src/cli.ts` – definizione dei comandi. `src/commands/` – un file per comando.
+- `src/cli.ts` – definizione dei comandi. `src/commands/` – un file per comando. I messaggi sono in inglese.
+- `src/memory/lang.ts` – i testi che seguono la lingua della memoria (`en`, `it`): tour, titolo delle voci compattate, sezione del `CLAUDE.md`, etichette di `HOTSPOTS.md`.
 - `src/commands/hook.ts` – gli hook di Claude Code e la loro installazione. `src/core/sessionLog.ts` – inizio e fine delle sessioni, sessioni chiuse senza wrap.
 - `src/commands/hints.ts` – indizi per il wrap: possibili decisioni, mesi del diario da compattare.
 - `src/commands/wrap.ts` – wrap non interattivo tramite `claude -p`.
@@ -45,8 +46,9 @@ CLI:
 **Seguire le sessioni.** All'avvio di una sessione di Claude Code un hook annota l'HEAD di partenza nello stato locale. Alla chiusura, se la sessione ha lasciato commit che il diario non registra, viene segnata come chiusa senza wrap; `status`, `check`, `tour` e la sessione successiva lo segnalano. Un wrap che copre quei commit toglie la segnalazione. Durante il wrap la stessa annotazione separa i commit della sessione da quelli fatti fuori. Codice: `src/core/sessionLog.ts`.
 
 ## Dati
-<!-- pm:id=dati hash=519942d3 -->
+<!-- pm:id=dati hash=d4ade65d -->
 Nessun database.
+- `~/.pullmino/config.yml` – config globale, facoltativa: `language` delle memorie nuove (default `en`), `fleet_dir` per M3.
 - `~/.pullmino/projects.json` – registro: id, nome, percorso, modalità, remote.
 - `~/.pullmino/local/<id>.json` – stato locale: data e commit dell'ultimo tour, sessioni aperte con il loro HEAD di partenza, sessioni chiuse senza wrap.
 - `~/.pullmino/vault/<id>/` – memoria dei progetti in modalità `private`.

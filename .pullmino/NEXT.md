@@ -1,8 +1,8 @@
 # pullmino – Prossimi passi
 
 ## Dove sono rimasto
-<!-- pm:id=punto hash=059f96b2 -->
-Dal 2026-12-21 PullMino è pubblico su GitHub (D-010): licenza MIT, README principale in inglese, logo nel README, storia ripartita da un commit unico.
+<!-- pm:id=punto hash=a04e1930 -->
+Dal 2026-12-21 PullMino è pubblico su GitHub (D-010): licenza MIT, README principale in inglese, logo nel README, storia ripartita da un commit unico. Nello stesso giorno CLI, skill e modelli sono passati all'inglese; la memoria segue la sua lingua (D-011).
 
 M2 è scritta, committata e provata in un repo temporaneo: hook di sessione, wrap che separa i commit fatti fuori sessione, indizi di decisioni, compattazione del diario, `pullmino wrap --auto`. Su PullMino stesso l'hook di inizio sessione e l'attribuzione dei commit alla sessione sono stati visti funzionare in una sessione vera; restano da vedere la divisione quando c'è anche un commit fatto fuori sessione, e l'hook di fine sessione.
 
@@ -21,11 +21,13 @@ Il tour ha girato una volta su un progetto vero, il 2026-11-14, subito dopo il b
 - [ ] Correggere formato, skill e CLI in base a queste prove. Poi M3 (la flotta): vedi la roadmap in `pullmino.md`.
 
 ## Non funziona
-<!-- pm:id=rotto hash=21182ba7 -->
-- Niente di rotto.
+<!-- pm:id=rotto hash=052e3b4f -->
+- Niente di rotto nell'uso.
+- `package-lock.json` non è allineato a `package.json`: `npm ci` fallisce, `npm install` funziona. Va rigenerato.
 - Senza `gh` il bootstrap non può rilevare da solo se un repo è pubblico e lo chiede all'utente.
 
 ## Idee
-<!-- pm:id=idee hash=53e3b926 -->
+<!-- pm:id=idee hash=199e5758 -->
 - Una domanda di quiz alla fine del tour (prevista in M3).
 - Dopo una riscrittura della storia, `pullmino context wrap` considera da coprire tutto il repo: con un commit unico il diff è di migliaia di righe. Riconoscere un commit radice enorme e riassumerlo invece di stamparlo.
+- Unire o riscrivere i commit della memoria fa sparire l'HEAD registrato nel diario: si potrebbe riconoscere il caso e proporre di riallineare la voce.

@@ -2,14 +2,19 @@
 
 Dalla voce più recente alla più vecchia. Una voce per sessione di lavoro.
 
-## 2026-12-21 · Pubblicazione su GitHub
-<!-- pm:entry head=cae5c15 source=sessione hash=41ab2998 -->
+## 2026-12-21 · Pubblicazione su GitHub e traduzione in inglese
+<!-- pm:entry head=fb57563 source=sessione hash=f3665820 -->
 - Preparato il repo per renderlo pubblico: licenza MIT (`LICENSE`), link al repo in `package.json`, README con installazione da `git clone` e il motivo per cui questo repo tiene la memoria in modalità `public` (D-007).
 - Tolto il default di `fleet_dir`, che era un percorso fisso, (`src/core/config.ts`): andava bene solo sulla macchina dell'autore. Ora è facoltativa, la userà M3. Aggiunta in testa a `pullmino.md` una nota che la presenta come specifica iniziale, scritta per il modo di lavorare dell'autore.
 - Ripulita la memoria dagli appunti personali e dai nomi degli altri progetti. Le voci vecchie del diario non si possono riscrivere con `pullmino apply`: corrette a mano, poi gli hash sono stati ricalcolati con `pullmino stamp`.
 - README principale in inglese, italiano in `README.it.md`. Il README inglese avverte che i messaggi della CLI e i titoli dei modelli sono ancora in italiano.
 - Storia ripartita da un solo commit firmato con l'email `noreply` di GitHub, poi repo reso pubblico (D-010). Il diario cita commit che non esistono più: `pullmino status` ripiega sulla data, come previsto.
 - Aggiunto il logo nel README (`assets/logo.png`), con una variante per il tema scuro (`assets/logo-dark.png`) in cui i testi blu notte sono schiariti: se il logo cambia, la variante va rifatta.
+- Unendo due commit della memoria già registrati, la voce del diario puntava a un commit sparito e `pullmino status` ripiegava sulla data: corretto riapplicando la voce con `journal-update`, che registra l'HEAD attuale. È una debolezza dello strumento (vedi le idee in `NEXT.md`).
+- Tradotti in inglese la CLI (messaggi, help, errori, codici JSON di `check`), le skill e `skills/_shared/FORMAT.md` (D-011). Il lavoro è stato fatto in una copia separata del repo, perché le skill installate sono link alla cartella del repo e quelle in uso non dovevano cambiare a metà.
+- Nuovo `src/memory/lang.ts`: briefing del tour, titolo delle voci compattate e sezione del `CLAUDE.md` seguono la lingua della memoria (`en` o `it`). I modelli sono divisi in `skills/_shared/templates/en/` e `skills/_shared/templates/it/`.
+- Emerso durante la traduzione: il tour leggeva in `HOTSPOTS.md` le etichette italiane "Dove:" e "Attenzione a:", e `init` cercava solo l'intestazione italiana nel `CLAUDE.md`. Ora riconoscono entrambe le lingue.
+- Test tradotti, più sei test di compatibilità con le memorie in italiano; il flusso completo di `test/flow.test.ts` gira con i modelli di tutte e due le lingue.
 
 ## 2026-11-16 · Hook di inizio sessione verificato e titolo di stamp --commit corretto
 <!-- pm:entry head=6de40c3 source=sessione hash=cd59f71f -->

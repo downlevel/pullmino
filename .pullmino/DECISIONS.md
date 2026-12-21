@@ -73,3 +73,10 @@ Registro delle scelte importanti. Lo storico completo, comprese le scelte della 
 **Scelta:** repo pubblico su GitHub con licenza MIT. Storia ripartita da un solo commit, così le versioni vecchie della memoria non restano leggibili. Commit firmati con l'email `noreply` di GitHub. README principale in inglese, perché il pubblico è internazionale, con la versione italiana in `README.it.md`. Non è pubblicato su npm: si installa dal repo, e `"private": true` in `package.json` evita pubblicazioni per sbaglio.
 **Alternative scartate:** memoria in modalità `private` (si perdono il backup e l'esempio visibile, vedi D-007); tenere la storia completa (le versioni vecchie della memoria contenevano appunti personali); pubblicare su npm (non serve per ora).
 **File:** `LICENSE`, `README.md`, `README.it.md`, `package.json`
+
+## D-011 · CLI in inglese, memoria nella sua lingua
+<!-- pm:id=d-011 hash=66dd5ce8 source=sessione date=2026-12-21 -->
+**Contesto:** il repo è pubblico (D-010) e chi arriva da fuori trovava messaggi, skill e modelli solo in italiano.
+**Scelta:** la CLI parla solo inglese. Ciò che finisce nella memoria o la descrive (modelli, briefing del tour, titolo delle voci compattate, sezione del `CLAUDE.md`) segue `language` in `config.yml`, con testi in `en` e `it` (`src/memory/lang.ts`). La lingua delle memorie nuove viene dalla config globale, altrimenti è l'inglese. Gli id delle sezioni e i valori di provenienza restano identificatori italiani, uguali in ogni lingua.
+**Alternative scartate:** messaggi della CLI in due lingue (raddoppia testi e test da mantenere); tradurre anche id e provenienze (servirebbe una migrazione di tutte le memorie esistenti, senza vantaggi per chi le legge); lasciare l'italiano come lingua predefinita.
+**File:** `src/memory/lang.ts`, `skills/_shared/FORMAT.md`, `skills/_shared/templates/en/NEXT.md`, `src/commands/init.ts`

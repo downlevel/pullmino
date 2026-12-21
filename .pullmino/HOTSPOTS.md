@@ -37,3 +37,9 @@ Punti dove fare attenzione prima di mettere mano al codice.
 **Dove:** `src/commands/wrap.ts`
 **Problema:** `pullmino wrap --auto` lancia `claude -p` con un elenco preciso di opzioni e permessi, e consuma il piano in uso. Non funziona se l'accesso di `claude` è scaduto. I test usano un'esecuzione finta: che le opzioni siano ancora valide lo dice solo una prova reale.
 **Attenzione a:** dopo un aggiornamento di Claude Code riprovarlo su un repo di prova. Per un uso non presidiato serve un token che non scada (`claude setup-token`).
+
+## Testi della memoria in più lingue
+<!-- pm:id=lingue hash=f3459137 -->
+**Dove:** `src/memory/lang.ts`, `skills/_shared/templates/`, `src/commands/tour.ts`
+**Problema:** una lingua della memoria vive in tre posti: i testi in `src/memory/lang.ts`, i modelli in una cartella per lingua, e le etichette di `HOTSPOTS.md` che il tour legge per riconoscere "dove" e "attenzione a". Gli id delle sezioni e le provenienze invece restano italiani in ogni lingua, perché il codice li cerca per nome.
+**Attenzione a:** per aggiungere una lingua servono tutti e tre; cambiare un id o un'etichetta in un modello rompe il tour o le memorie già scritte.
