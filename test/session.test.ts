@@ -43,7 +43,7 @@ describe('session hooks', () => {
     expect(getStatus(target()).memory!.unwrapped_sessions).toEqual([]);
     const state = JSON.parse(read(box.home, 'local/154159.json')) as { unwrapped: unknown[]; sessions: Record<string, unknown> };
     expect(state.unwrapped).toEqual([]);
-    expect(Object.keys(state.sessions)).toEqual(['s2']);
+    expect(Object.keys(state.sessions).sort()).toEqual(['s1', 's2']);
   });
 
   it('does not flag sessions without commits or those closed after the wrap', () => {
@@ -64,6 +64,39 @@ describe('session hooks', () => {
     commit(box.repo, 'work', { 'src/b.js': 'b' });
     runHook('session-start', hookInput('s1'));
     expect(getStatus({ ...target(), session: 's1' }).memory!.current_session?.head).toBe(sh(box.repo, 'rev-parse', '--short', 'HEAD~1'));
+  });
+
+  it('a session closed and then resumed keeps its start and its commits', () => {
+    seedMemory(box.repo, commit(box.repo, 'first', { 'src/a.js': 'a' }));
+    const first = sh(box.repo, 'rev-parse', '--short', 'HEAD');
+    runHook('session-start', hookInput('s1'));
+    const made = commit(box.repo, 'work', { 'src/b.js': 'b' });
+    runHook('session-end', hookInput('s1'));
+    expect(getStatus(target()).memory!.unwrapped_sessions).toHaveLength(1);
+
+    // Resumed: the start stays the first one and the session is no longer flagged as closed without a wrap.
+    runHook('session-start', hookInput('s1'));
+    const m = getStatus({ ...target(), session: 's1' }).memory!;
+    expect(m.current_session?.head).toBe(first);
+    expect(m.current_session?.ended_at).toBeUndefined();
+    expect(m.unwrapped_sessions).toEqual([]);
+    const text = contextWrap({ ...target(), session: 's1' });
+    expect(text).toContain('### From this session (1)');
+    expect(text).toContain('### Made outside this session (0)');
+    expect(text).toContain(made);
+
+    // Closed again without a wrap: flagged once, with the start of the first opening.
+    runHook('session-end', hookInput('s1'));
+    expect(getStatus(target()).memory!.unwrapped_sessions).toMatchObject([{ session_id: 's1', from: first, commits: 1 }]);
+  });
+
+  it('forgets sessions idle for more than 30 days', () => {
+    seedMemory(box.repo, commit(box.repo, 'first', { 'src/a.js': 'a' }));
+    runHook('session-start', hookInput('old'), new Date('2026-01-01T10:00:00Z'));
+    runHook('session-end', hookInput('old'), new Date('2026-01-01T12:00:00Z'));
+    runHook('session-start', hookInput('new'), new Date('2026-03-01T10:00:00Z'));
+    const state = JSON.parse(read(box.home, 'local/154159.json')) as { sessions: Record<string, unknown> };
+    expect(Object.keys(state.sessions)).toEqual(['new']);
   });
 
   it('exits silently outside a repo, without a memory or with malformed input', () => {

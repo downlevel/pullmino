@@ -1,20 +1,26 @@
 import { commitsIn, headShort, isAncestor, type Commit } from '../git/git.js';
 import { readLocalState, writeLocalState, type OpenSession, type UnwrappedSession } from './project.js';
 
-/** Open sessions older than this are considered abandoned (closed without going through the hook). */
+/** Sessions idle for longer than this are forgotten (or were abandoned without going through the hook). */
 const STALE_DAYS = 30;
 
-/** Notes HEAD at the start of a session. A `resume` does not overwrite the start already noted. */
+/**
+ * Notes HEAD at the start of a session. A session that was closed and is now resumed (same id)
+ * keeps the start noted the first time, so its earlier commits still count as its own; it is open again,
+ * so it no longer counts among those closed without a wrap.
+ */
 export function recordSessionStart(id: string, root: string, sessionId: string, now = new Date()): OpenSession {
   const state = readLocalState(id);
   const sessions = { ...(state.sessions ?? {}) };
   const limit = now.getTime() - STALE_DAYS * 86_400_000;
   for (const [key, s] of Object.entries(sessions)) {
-    if (new Date(s.started_at).getTime() < limit) delete sessions[key];
+    if (new Date(s.ended_at ?? s.started_at).getTime() < limit) delete sessions[key];
   }
-  const session = sessions[sessionId] ?? { started_at: now.toISOString(), head: headShort(root) };
+  const known = sessions[sessionId];
+  const session: OpenSession = known ? { started_at: known.started_at, head: known.head } : { started_at: now.toISOString(), head: headShort(root) };
   sessions[sessionId] = session;
-  writeLocalState(id, { ...state, sessions });
+  const unwrapped = (state.unwrapped ?? []).filter((u) => u.session_id !== sessionId);
+  writeLocalState(id, { ...state, sessions, unwrapped });
   return session;
 }
 
@@ -34,8 +40,8 @@ export function recordSessionEnd(id: string, root: string, sessionId: string, pe
   const state = readLocalState(id);
   const session = state.sessions?.[sessionId];
   if (!session) return null;
-  const sessions = { ...state.sessions };
-  delete sessions[sessionId];
+  // The record stays, marked as closed: if the session is resumed it keeps its start.
+  const sessions = { ...state.sessions, [sessionId]: { ...session, ended_at: now.toISOString() } };
   const pendingHashes = new Set(pending.map((c) => c.hash));
   const left = (sessionCommits(root, session) ?? []).filter((c) => pendingHashes.has(c.hash));
   const to = headShort(root);

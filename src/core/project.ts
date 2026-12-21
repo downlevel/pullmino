@@ -79,6 +79,8 @@ export interface OpenSession {
   started_at: string;
   /** HEAD at the start of the session (null if the repo had no commits). */
   head: string | null;
+  /** When the session was last closed. A resumed session keeps its record and its start. */
+  ended_at?: string;
 }
 
 /** A session closed leaving commits the memory does not record. */
