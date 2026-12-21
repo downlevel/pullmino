@@ -27,7 +27,7 @@
     "type": "git",
     "url": "git+https://github.com/downlevel/pullmino.git"
   },
-  "homepage": "https://github.com/downlevel/pullmino#readme",
+  "homepage": "https://downlevel.github.io/pullmino/",
   "bugs": {
     "url": "https://github.com/downlevel/pullmino/issues"
   },
