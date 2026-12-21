@@ -46,8 +46,8 @@ img { max-width: 100%; }
 .site-header { padding-top: 20px; padding-bottom: 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--navy); }
 .brand:hover { color: var(--navy); }
-.brand-mark { display: block; width: 44px; height: 44px; overflow: hidden; border-radius: 10px; background: #fff; }
-.brand-mark img { display: block; width: 76px; height: 76px; max-width: none; margin: -10px 0 0 -16px; }
+.brand picture { display: block; line-height: 0; }
+.brand-mark { display: block; width: 63px; height: 40px; }
 .brand-name { font-family: var(--display); font-weight: 700; font-size: 22px; }
 .brand-name span { color: var(--amber); }
 .nav { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 24px; font-size: 15px; font-weight: 500; }
@@ -85,7 +85,8 @@ h1 { font-family: var(--display); font-weight: 700; font-size: clamp(42px, 6vw, 
 .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
 .req { font-size: 14px; color: var(--text-3); }
 .hero-art { flex: 1 1 380px; min-width: 0; display: flex; justify-content: center; }
-.hero-art img { width: 100%; max-width: 480px; height: auto; border-radius: 28px; background: #fff; box-shadow: 0 24px 60px rgba(31, 42, 68, 0.12); }
+.hero-art picture { display: block; width: 100%; max-width: 480px; }
+.hero-art img { display: block; width: 100%; height: auto; }
 
 /* Shared section bits */
 .dark { background: var(--navy); color: var(--on-dark); }
