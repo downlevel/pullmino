@@ -3,7 +3,7 @@
 Dalla voce più recente alla più vecchia. Una voce per sessione di lavoro.
 
 ## 2026-12-21 · Pubblicazione su GitHub
-<!-- pm:entry head=b4b07c0 source=sessione hash=41ab2998 -->
+<!-- pm:entry head=cae5c15 source=sessione hash=41ab2998 -->
 - Preparato il repo per renderlo pubblico: licenza MIT (`LICENSE`), link al repo in `package.json`, README con installazione da `git clone` e il motivo per cui questo repo tiene la memoria in modalità `public` (D-007).
 - Tolto il default di `fleet_dir`, che era un percorso fisso, (`src/core/config.ts`): andava bene solo sulla macchina dell'autore. Ora è facoltativa, la userà M3. Aggiunta in testa a `pullmino.md` una nota che la presenta come specifica iniziale, scritta per il modo di lavorare dell'autore.
 - Ripulita la memoria dagli appunti personali e dai nomi degli altri progetti. Le voci vecchie del diario non si possono riscrivere con `pullmino apply`: corrette a mano, poi gli hash sono stati ricalcolati con `pullmino stamp`.
