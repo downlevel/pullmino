@@ -1,6 +1,10 @@
-# PullMino 🚐
-
-**English** · [Italiano](README.it.md)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.png">
+    <img alt="PullMino" src="assets/logo.png" width="360">
+  </picture>
+</p>
+<p align="center"><b>English</b> · <a href="README.it.md">Italiano</a></p>
 
 > The minibus that takes you back into your projects.
 

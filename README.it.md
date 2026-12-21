@@ -1,6 +1,10 @@
-# PullMino 🚐
-
-[English](README.md) · **Italiano**
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.png">
+    <img alt="PullMino" src="assets/logo.png" width="360">
+  </picture>
+</p>
+<p align="center"><a href="README.md">English</a> · <b>Italiano</b></p>
 
 > Il pulmino che ti riporta dentro i tuoi progetti.
 
