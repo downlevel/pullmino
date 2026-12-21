@@ -3,7 +3,7 @@
 Dalla voce più recente alla più vecchia. Una voce per sessione di lavoro.
 
 ## 2026-12-21 · Pubblicazione su GitHub e traduzione in inglese
-<!-- pm:entry head=fb57563 source=sessione hash=f3665820 -->
+<!-- pm:entry head=003ea2f source=sessione hash=855571fa -->
 - Preparato il repo per renderlo pubblico: licenza MIT (`LICENSE`), link al repo in `package.json`, README con installazione da `git clone` e il motivo per cui questo repo tiene la memoria in modalità `public` (D-007).
 - Tolto il default di `fleet_dir`, che era un percorso fisso, (`src/core/config.ts`): andava bene solo sulla macchina dell'autore. Ora è facoltativa, la userà M3. Aggiunta in testa a `pullmino.md` una nota che la presenta come specifica iniziale, scritta per il modo di lavorare dell'autore.
 - Ripulita la memoria dagli appunti personali e dai nomi degli altri progetti. Le voci vecchie del diario non si possono riscrivere con `pullmino apply`: corrette a mano, poi gli hash sono stati ricalcolati con `pullmino stamp`.
@@ -15,6 +15,8 @@ Dalla voce più recente alla più vecchia. Una voce per sessione di lavoro.
 - Nuovo `src/memory/lang.ts`: briefing del tour, titolo delle voci compattate e sezione del `CLAUDE.md` seguono la lingua della memoria (`en` o `it`). I modelli sono divisi in `skills/_shared/templates/en/` e `skills/_shared/templates/it/`.
 - Emerso durante la traduzione: il tour leggeva in `HOTSPOTS.md` le etichette italiane "Dove:" e "Attenzione a:", e `init` cercava solo l'intestazione italiana nel `CLAUDE.md`. Ora riconoscono entrambe le lingue.
 - Test tradotti, più sei test di compatibilità con le memorie in italiano; il flusso completo di `test/flow.test.ts` gira con i modelli di tutte e due le lingue.
+- Rigenerato `package-lock.json` con `npm install --package-lock-only`: mancavano `@emnapi/core` e `@emnapi/runtime`, per questo `npm ci` falliva. Nessuna dipendenza diretta ha cambiato versione; verificato con `npm ci`, build e test su un clone pulito.
+- Il commit del lock è stato fatto in questa sessione, ma `pullmino context wrap` lo ha messo tra quelli fatti fuori: tra il commit e il wrap la conversazione è stata chiusa e ripresa con lo stesso id. Lo stato locale registra la sessione come iniziata alla ripresa, con l'HEAD di quel momento: la chiusura l'aveva tolta, quindi la ripresa non ha trovato un inizio da conservare.
 
 ## 2026-11-16 · Hook di inizio sessione verificato e titolo di stamp --commit corretto
 <!-- pm:entry head=6de40c3 source=sessione hash=cd59f71f -->
