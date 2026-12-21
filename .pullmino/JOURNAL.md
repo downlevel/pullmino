@@ -2,6 +2,15 @@
 
 Dalla voce più recente alla più vecchia. Una voce per sessione di lavoro.
 
+## 2026-12-21 · Pubblicazione su GitHub
+<!-- pm:entry head=b4b07c0 source=sessione hash=41ab2998 -->
+- Preparato il repo per renderlo pubblico: licenza MIT (`LICENSE`), link al repo in `package.json`, README con installazione da `git clone` e il motivo per cui questo repo tiene la memoria in modalità `public` (D-007).
+- Tolto il default di `fleet_dir`, che era un percorso fisso, (`src/core/config.ts`): andava bene solo sulla macchina dell'autore. Ora è facoltativa, la userà M3. Aggiunta in testa a `pullmino.md` una nota che la presenta come specifica iniziale, scritta per il modo di lavorare dell'autore.
+- Ripulita la memoria dagli appunti personali e dai nomi degli altri progetti. Le voci vecchie del diario non si possono riscrivere con `pullmino apply`: corrette a mano, poi gli hash sono stati ricalcolati con `pullmino stamp`.
+- README principale in inglese, italiano in `README.it.md`. Il README inglese avverte che i messaggi della CLI e i titoli dei modelli sono ancora in italiano.
+- Storia ripartita da un solo commit firmato con l'email `noreply` di GitHub, poi repo reso pubblico (D-010). Il diario cita commit che non esistono più: `pullmino status` ripiega sulla data, come previsto.
+- Aggiunto il logo nel README (`assets/logo.png`), con una variante per il tema scuro (`assets/logo-dark.png`) in cui i testi blu notte sono schiariti: se il logo cambia, la variante va rifatta.
+
 ## 2026-11-16 · Hook di inizio sessione verificato e titolo di stamp --commit corretto
 <!-- pm:entry head=6de40c3 source=sessione hash=cd59f71f -->
 - Fatto il punto sul piano: M0, M1 e M2 hanno il codice ma nessuna è chiusa secondo il suo criterio, perché mancano le prove sul campo.
@@ -34,7 +43,7 @@ Dalla voce più recente alla più vecchia. Una voce per sessione di lavoro.
 - `.pullmino/NEXT.md` diceva di iniziare M1 solo dopo la prova di M0 sul campo. Motivo dell'anticipo: non noto.
 
 ## 2026-11-14 · Dall'idea alla rev. 3, alle skill di M0 e alla prima prova reale
-<!-- pm:entry head=11b6871 source=sessione hash=30db6393 -->
+<!-- pm:entry head=11b6871 source=sessione hash=69073214 -->
 - Sintetizzata l'idea e scritto un primo piano; discussi più progetti, repo open source, storia git della memoria e dashboard. Ne è uscita la rev. 2 di `pullmino.md`.
 - Revisione critica della rev. 2: il perché non sta nei diff, due scrittori sugli stessi file, stato versionato fragile, troppa complessità prima di una prova di valore. Ne è uscita la rev. 3 (vedi D-001…D-004, D-006).
 - Realizzata M0: modelli dei sei file, regole comuni in `skills/_shared/FORMAT.md`, tre skill (bootstrap, wrap, tour) e lo script `skills/_shared/pm.mjs`.
@@ -45,5 +54,5 @@ Dalla voce più recente alla più vecchia. Una voce per sessione di lavoro.
 - Corretta la skill di conseguenza: la regola per il secondo wrap è ora in `skills/pullmino-wrap/SKILL.md` e in `skills/_shared/FORMAT.md`. Questo aggiornamento della voce è la sua prima applicazione.
 - Primo bootstrap reale, lanciato dall'utente su un altro suo progetto. Verificato contro il repo: nessuna affermazione falsa, riferimenti validi, commit limitato ai file di memoria. Ne sono uscite cinque correzioni: collegamento del `CLAUDE.md` prima di scrivere la memoria (restava un commit da coprire), provenienza `documento`, segnalazione dei file citati ma non versionati in `skills/_shared/pm.mjs`, `deploy` come testo libero, regola di non duplicare i documenti già presenti nel progetto (`skills/pullmino-bootstrap/SKILL.md`, `skills/_shared/FORMAT.md`).
 - Secondo bootstrap reale, su un progetto fermo da nove mesi e senza trascrizioni delle sessioni di allora. Verificato contro il repo: nessuna affermazione falsa, 71 commit compressi in 6 voci, un bug reale individuato e confermato dall'utente. Le correzioni del primo bootstrap hanno funzionato: zero commit da coprire alla chiusura, provenienza `documento` usata con la fonte indicata, nessuna motivazione inventata.
-- Emerso che sulla VPS il nome dell'autore git non era configurato: i commit della memoria risultavano firmati "root". Corretto l'autore dei commit non ancora pushati e impostato il nome a livello globale. L'avviso nelle skill è rinviato a M1 per scelta dell'utente (annotato in `pullmino.md`, roadmap M1).
+- Emerso che sulla macchina di sviluppo il nome dell'autore git non era configurato: i commit della memoria risultavano firmati con l'utente di sistema. Corretto l'autore dei commit non ancora pushati e impostato il nome a livello globale. L'avviso nelle skill è rinviato a M1 per scelta dell'utente (annotato in `pullmino.md`, roadmap M1).
 - `/pullmino-tour` non è ancora stato provato. Resta da capire se i testi prodotti dal bootstrap sono abbastanza leggeri da leggere: lo dirà il primo tour dopo una pausa.

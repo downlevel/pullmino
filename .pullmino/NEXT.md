@@ -1,14 +1,14 @@
 # pullmino – Prossimi passi
 
 ## Dove sono rimasto
-<!-- pm:id=punto hash=e1ff33eb -->
-M2 è scritta, committata e provata in un repo temporaneo: hook di sessione, wrap che separa i commit fatti fuori sessione, indizi di decisioni, compattazione del diario, `pullmino wrap --auto`. Gli hook sono installati dal 2026-11-15.
+<!-- pm:id=punto hash=059f96b2 -->
+Dal 2026-12-21 PullMino è pubblico su GitHub (D-010): licenza MIT, README principale in inglese, logo nel README, storia ripartita da un commit unico.
 
-Il 2026-11-16, su PullMino stesso, due pezzi di M2 sono stati visti funzionare in una sessione vera: l'hook di inizio sessione ha annotato la sessione con l'HEAD di partenza giusto, e `pullmino context wrap` ha attribuito alla sessione il commit fatto al suo interno. Restano da vedere la divisione quando c'è anche un commit fatto fuori sessione, e l'hook di fine sessione.
+M2 è scritta, committata e provata in un repo temporaneo: hook di sessione, wrap che separa i commit fatti fuori sessione, indizi di decisioni, compattazione del diario, `pullmino wrap --auto`. Su PullMino stesso l'hook di inizio sessione e l'attribuzione dei commit alla sessione sono stati visti funzionare in una sessione vera; restano da vedere la divisione quando c'è anche un commit fatto fuori sessione, e l'hook di fine sessione.
 
 Le prove sul campo di M1 restano da fare: manca un wrap vero, con contenuto, su un altro repo, e il bootstrap attraverso la CLI non ha ancora girato su un repo reale.
 
-Il tour ha girato una volta su un progetto vero, il 2026-11-14, subito dopo il bootstrap. Il criterio di M0 resta aperto, perché chiede un tour dopo almeno una settimana di pausa: su quel progetto si può dal 2026-11-21.
+Il tour ha girato una volta su un progetto vero, il 2026-11-14, subito dopo il bootstrap. Il criterio di M0 resta aperto, perché chiede un tour dopo almeno una settimana di pausa.
 
 ## Da fare
 <!-- pm:id=da-fare hash=4567288a -->
@@ -26,5 +26,6 @@ Il tour ha girato una volta su un progetto vero, il 2026-11-14, subito dopo il b
 - Senza `gh` il bootstrap non può rilevare da solo se un repo è pubblico e lo chiede all'utente.
 
 ## Idee
-<!-- pm:id=idee hash=8326be41 -->
+<!-- pm:id=idee hash=53e3b926 -->
 - Una domanda di quiz alla fine del tour (prevista in M3).
+- Dopo una riscrittura della storia, `pullmino context wrap` considera da coprire tutto il repo: con un commit unico il diff è di migliaia di righe. Riconoscere un commit radice enorme e riassumerlo invece di stamparlo.

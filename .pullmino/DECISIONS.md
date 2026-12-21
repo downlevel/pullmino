@@ -46,11 +46,12 @@ Registro delle scelte importanti. Lo storico completo, comprese le scelte della 
 **File:** `skills/pullmino-bootstrap/SKILL.md`
 
 ## D-007 · La memoria di PullMino resta nel repo, scritta come se fosse pubblica
-<!-- pm:id=d-007 hash=14205e6f source=sessione date=2026-11-14 -->
+<!-- pm:id=d-007 hash=da3f1444 source=sessione date=2026-11-14 -->
 **Contesto:** il repo è privato ma potrebbe diventare pubblico, e la storia git non si cancella: tutto ciò che passa dalla memoria resterebbe leggibile.
-**Scelta:** modalità `public`. Nella memoria niente dettagli sulla VPS, su altri progetti privati o appunti personali. Prima di un'eventuale pubblicazione: rileggere la storia di `.pullmino/` (se serve, pubblicare con una storia pulita) e decidere sull'email dell'autore nei commit.
+**Scelta:** modalità `public`. Nella memoria niente dettagli sulla macchina di sviluppo, su altri progetti privati o appunti personali. Prima di un'eventuale pubblicazione: rileggere la storia di `.pullmino/` (se serve, pubblicare con una storia pulita) e decidere sull'email dell'autore nei commit.
 **Alternative scartate:** modalità `private` (si perdono backup e storia su GitHub, e la memoria visibile è una buona dimostrazione dello strumento); passare subito all'email `noreply` di GitHub (rinviato per scelta dell'utente).
 **File:** `skills/_shared/FORMAT.md`
+**Stato:** attuata il 2026-12-21, vedi D-010.
 
 ## D-008 · L'inizio di ogni sessione si annota con un hook
 <!-- pm:id=d-008 hash=577e2653 source=sessione date=2026-11-15 -->
@@ -65,3 +66,10 @@ Registro delle scelte importanti. Lo storico completo, comprese le scelte della 
 **Scelta:** scrive una sola voce di diario `ricostruito`. Niente voci in `DECISIONS.md`, niente eliminazioni, compattazioni o `--force`: ciò che richiede una conferma viene annotato come "da confermare" per il prossimo wrap interattivo. L'agente può solo leggere, eseguire `pullmino` e scrivere il file delle operazioni in una cartella temporanea.
 **Alternative scartate:** lanciare `claude` con tutti i permessi; far proporre e applicare le decisioni anche in automatico.
 **File:** `src/commands/wrap.ts`, `skills/pullmino-wrap/SKILL.md`
+
+## D-010 · PullMino pubblico su GitHub, senza npm
+<!-- pm:id=d-010 hash=bd66ae78 source=sessione date=2026-12-21 -->
+**Contesto:** il progetto è usabile e la sua memoria era già scritta come se fosse pubblica (D-007).
+**Scelta:** repo pubblico su GitHub con licenza MIT. Storia ripartita da un solo commit, così le versioni vecchie della memoria non restano leggibili. Commit firmati con l'email `noreply` di GitHub. README principale in inglese, perché il pubblico è internazionale, con la versione italiana in `README.it.md`. Non è pubblicato su npm: si installa dal repo, e `"private": true` in `package.json` evita pubblicazioni per sbaglio.
+**Alternative scartate:** memoria in modalità `private` (si perdono il backup e l'esempio visibile, vedi D-007); tenere la storia completa (le versioni vecchie della memoria contenevano appunti personali); pubblicare su npm (non serve per ora).
+**File:** `LICENSE`, `README.md`, `README.it.md`, `package.json`
