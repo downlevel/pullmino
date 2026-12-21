@@ -21,10 +21,9 @@ Il tour ha girato una volta su un progetto vero, il 2026-11-14, subito dopo il b
 - [ ] Correggere formato, skill e CLI in base a queste prove. Poi M3 (la flotta): vedi la roadmap in `pullmino.md`.
 
 ## Non funziona
-<!-- pm:id=rotto hash=a8c67aff -->
+<!-- pm:id=rotto hash=5e4c8500 -->
 - Niente di rotto nell'uso.
 - Senza `gh` il bootstrap non può rilevare da solo se un repo è pubblico e lo chiede all'utente.
-- Se una conversazione di Claude Code viene chiusa e poi ripresa, i commit fatti prima finiscono tra quelli "fatti fuori da questa sessione".
 
 ## Idee
 <!-- pm:id=idee hash=199e5758 -->

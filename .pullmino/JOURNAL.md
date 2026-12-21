@@ -3,7 +3,7 @@
 Dalla voce più recente alla più vecchia. Una voce per sessione di lavoro.
 
 ## 2026-12-21 · Pubblicazione su GitHub e traduzione in inglese
-<!-- pm:entry head=003ea2f source=sessione hash=855571fa -->
+<!-- pm:entry head=61930d9 source=sessione hash=159b2a34 -->
 - Preparato il repo per renderlo pubblico: licenza MIT (`LICENSE`), link al repo in `package.json`, README con installazione da `git clone` e il motivo per cui questo repo tiene la memoria in modalità `public` (D-007).
 - Tolto il default di `fleet_dir`, che era un percorso fisso, (`src/core/config.ts`): andava bene solo sulla macchina dell'autore. Ora è facoltativa, la userà M3. Aggiunta in testa a `pullmino.md` una nota che la presenta come specifica iniziale, scritta per il modo di lavorare dell'autore.
 - Ripulita la memoria dagli appunti personali e dai nomi degli altri progetti. Le voci vecchie del diario non si possono riscrivere con `pullmino apply`: corrette a mano, poi gli hash sono stati ricalcolati con `pullmino stamp`.
@@ -17,6 +17,7 @@ Dalla voce più recente alla più vecchia. Una voce per sessione di lavoro.
 - Test tradotti, più sei test di compatibilità con le memorie in italiano; il flusso completo di `test/flow.test.ts` gira con i modelli di tutte e due le lingue.
 - Rigenerato `package-lock.json` con `npm install --package-lock-only`: mancavano `@emnapi/core` e `@emnapi/runtime`, per questo `npm ci` falliva. Nessuna dipendenza diretta ha cambiato versione; verificato con `npm ci`, build e test su un clone pulito.
 - Il commit del lock è stato fatto in questa sessione, ma `pullmino context wrap` lo ha messo tra quelli fatti fuori: tra il commit e il wrap la conversazione è stata chiusa e ripresa con lo stesso id. Lo stato locale registra la sessione come iniziata alla ripresa, con l'HEAD di quel momento: la chiusura l'aveva tolta, quindi la ripresa non ha trovato un inizio da conservare.
+- Corretta la causa: alla chiusura di una sessione l'hook ne cancellava il record, quindi alla ripresa l'inizio veniva annotato di nuovo all'HEAD del momento. Ora il record resta, segnato come chiuso; la ripresa conserva l'inizio e toglie la sessione da quelle chiuse senza wrap (`src/core/sessionLog.ts`). Le sessioni sono dimenticate dopo 30 giorni senza attività, contati dall'ultima chiusura invece che dall'inizio. Due test nuovi in `test/session.test.ts`.
 
 ## 2026-11-16 · Hook di inizio sessione verificato e titolo di stamp --commit corretto
 <!-- pm:entry head=6de40c3 source=sessione hash=cd59f71f -->
