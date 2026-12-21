@@ -1,4 +1,4 @@
-# {{NOME}} – Diario
+# {{NAME}} – Diario
 
 Dalla voce più recente alla più vecchia. Una voce per sessione di lavoro.
 

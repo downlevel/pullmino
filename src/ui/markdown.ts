@@ -1,6 +1,6 @@
 import pc from 'picocolors';
 
-/** Resa essenziale del markdown nel terminale: titoli, grassetti, codice, elenchi. */
+/** Essential rendering of markdown in the terminal: headings, bold, code, lists. */
 export function renderMarkdown(text: string): string {
   let inFence = false;
   return text

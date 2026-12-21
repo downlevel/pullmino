@@ -1,0 +1,7 @@
+id: {{ID}}
+name: {{NAME}}
+description: {{ONE-LINE DESCRIPTION}}
+language: en
+deploy: {{where it runs: vps, vercel, raspberry, local… free text}}
+memory:
+  mode: {{public | private}}

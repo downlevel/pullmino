@@ -17,9 +17,9 @@ export const MEMORY_FILES = [
 export type MemoryFile = (typeof MEMORY_FILES)[number];
 
 export interface Target {
-  /** -C: percorso di un repo. */
+  /** -C: path of a repo. */
   cwd?: string;
-  /** -p: nome di un progetto nel registro. */
+  /** -p: name of a project in the registry. */
   project?: string;
 }
 
@@ -37,13 +37,13 @@ export interface Project {
 export function resolveRoot(target: Target = {}): string {
   if (target.project) {
     const entry = findByName(target.project);
-    if (!entry) throw new PullminoError(`nessun progetto registrato con il nome "${target.project}".`);
+    if (!entry) throw new PullminoError(`no project registered with the name "${target.project}".`);
     return repoRootOf(entry.path);
   }
   return repoRootOf(path.resolve(target.cwd ?? process.cwd()));
 }
 
-/** Memoria nel repo (public) oppure, tramite il registro, nel vault (private). */
+/** Memory in the repo (public) or, through the registry, in the vault (private). */
 export function locateMemory(root: string): Memory | null {
   const inRepo = path.join(root, '.pullmino');
   if (fs.existsSync(path.join(inRepo, 'config.yml'))) {
@@ -68,20 +68,20 @@ export function requireMemory(target: Target = {}): { root: string; memory: Memo
   const { root, memory } = loadProject(target);
   if (!memory) {
     throw new PullminoError(
-      `nessuna memoria PullMino per ${root}. Creala con /pullmino-bootstrap oppure \`pullmino init\`.`,
+      `no PullMino memory for ${root}. Create it with /pullmino-bootstrap or \`pullmino init\`.`,
     );
   }
   return { root, memory };
 }
 
-/** Una sessione di Claude Code aperta: serve a sapere quali commit sono nati al suo interno. */
+/** An open Claude Code session: used to know which commits were made inside it. */
 export interface OpenSession {
   started_at: string;
-  /** HEAD all'inizio della sessione (null se il repo non aveva commit). */
+  /** HEAD at the start of the session (null if the repo had no commits). */
   head: string | null;
 }
 
-/** Una sessione chiusa lasciando commit che la memoria non registra. */
+/** A session closed leaving commits the memory does not record. */
 export interface UnwrappedSession {
   session_id: string;
   started_at: string;

@@ -18,20 +18,20 @@ export interface MemoryStatus {
   missing_files: MemoryFile[];
   last_covered_commit: string | null;
   last_entry_date: string | null;
-  coverage_basis: 'commit' | 'data' | 'nessuna';
+  coverage_basis: 'commit' | 'date' | 'none';
   pending_commits: Commit[];
   uncommitted_files: number;
   last_tour: string | null;
   commits_since_last_tour: Commit[] | null;
   broken_refs: { file: MemoryFile; ref: string }[];
   untracked_refs: { file: MemoryFile; ref: string }[];
-  /** Sezioni che non vanno sovrascritte senza chiedere. */
+  /** Sections not to be overwritten without asking. */
   protected_sections: { file: MemoryFile; id: string; reason: 'manual' | 'edited' }[];
-  /** Sezioni senza hash: memoria creata prima della CLI. */
+  /** Sections without a hash: memory created before the CLI. */
   unstamped_sections: number;
-  /** Sessioni di Claude Code chiuse lasciando commit non registrati (le annota l'hook di fine sessione). */
+  /** Claude Code sessions closed leaving unrecorded commits (noted by the session-end hook). */
   unwrapped_sessions: UnwrappedSession[];
-  /** La sessione di Claude Code da cui è stato lanciato il comando, se l'hook ne ha annotato l'inizio. */
+  /** The Claude Code session the command was run from, if the hook noted its start. */
   current_session: (OpenSession & { id: string }) | null;
 }
 
@@ -62,15 +62,15 @@ export function getStatus(target: Target & { session?: string } = {}): Status {
   const coveredDate = top ? entryDate(top) : null;
 
   let pending: Commit[] = [];
-  let basis: MemoryStatus['coverage_basis'] = 'nessuna';
+  let basis: MemoryStatus['coverage_basis'] = 'none';
   if (head) {
     if (covered && covered !== 'none' && isAncestor(root, covered)) {
       pending = commitsIn(root, [`${covered}..HEAD`]);
       basis = 'commit';
     } else if (coveredDate) {
-      // L'hash registrato non è più nella storia (rebase, amend, squash): si ripiega sulla data.
+      // The recorded hash is no longer in the history (rebase, amend, squash): fall back on the date.
       pending = commitsIn(root, [`--since=${coveredDate}T00:00:00`]);
-      basis = 'data';
+      basis = 'date';
     } else pending = commitsIn(root, []);
   }
 
@@ -109,14 +109,14 @@ export function getStatus(target: Target & { session?: string } = {}): Status {
 
   for (const [file, { text, doc }] of files) {
     const refs = checkRefs(root, text);
-    // Il diario è storia: una voce vecchia può citare un file che poi è stato cancellato.
+    // The journal is history: an old entry may reference a file that was later deleted.
     if (file !== 'JOURNAL.md') for (const ref of refs.broken) result.broken_refs.push({ file, ref });
     for (const ref of refs.untracked) result.untracked_refs.push({ file, ref });
     for (const section of doc.sections) {
       if (section.kind === 'plain') continue;
       if (!section.attrs.hash) result.unstamped_sections++;
       const why = protection(section);
-      if (why) result.protected_sections.push({ file, id: section.attrs.id ?? `voce ${entryDate(section) ?? '?'}`, reason: why });
+      if (why) result.protected_sections.push({ file, id: section.attrs.id ?? `entry ${entryDate(section) ?? '?'}`, reason: why });
     }
   }
   return status;
@@ -129,45 +129,46 @@ function groupByRef(items: { file: MemoryFile; ref: string }[]): string[] {
 }
 
 export function printStatus(s: Status): void {
-  console.log(`${pc.bold('Repo:')}       ${s.root}  (${s.branch ?? '?'} @ ${s.head ?? 'nessun commit'})`);
+  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  console.log(`${pc.bold('Repo:')}        ${s.root}  (${s.branch ?? '?'} @ ${s.head ?? 'no commits'})`);
   if (!s.memory) {
-    console.log(`${pc.bold('Memoria:')}    assente. Creala con /pullmino-bootstrap oppure \`pullmino init\`.`);
+    console.log(`${pc.bold('Memory:')}      none. Create it with /pullmino-bootstrap or \`pullmino init\`.`);
     return;
   }
   const m = s.memory;
-  console.log(`${pc.bold('Memoria:')}    ${m.dir}  (modalità ${m.mode}, id ${m.id})`);
-  if (m.missing_files.length) console.log(pc.yellow(`Mancanti:   ${m.missing_files.join(', ')}`));
-  const basis = m.coverage_basis === 'data' ? pc.yellow(' [per data: il commit registrato non è più nella storia]') : '';
-  console.log(`${pc.bold('Coperto:')}    fino a ${m.last_covered_commit ?? '—'} del ${m.last_entry_date ?? '—'}${basis}`);
+  console.log(`${pc.bold('Memory:')}      ${m.dir}  (${m.mode} mode, id ${m.id}, language ${m.language})`);
+  if (m.missing_files.length) console.log(pc.yellow(`Missing:     ${m.missing_files.join(', ')}`));
+  const basis = m.coverage_basis === 'date' ? pc.yellow(' [by date: the recorded commit is no longer in the history]') : '';
+  console.log(`${pc.bold('Covered:')}     up to ${m.last_covered_commit ?? '—'} of ${m.last_entry_date ?? '—'}${basis}`);
   const fresh = m.pending_commits.length === 0;
-  console.log(`${pc.bold('Da coprire:')} ${(fresh ? pc.green : pc.yellow)(`${m.pending_commits.length} commit`)}, ${m.uncommitted_files} file non committati`);
+  console.log(`${pc.bold('To cover:')}    ${(fresh ? pc.green : pc.yellow)(plural(m.pending_commits.length, 'commit'))}, ${plural(m.uncommitted_files, 'uncommitted file')}`);
   for (const c of m.pending_commits.slice(0, 30)) console.log(`  ${pc.dim(c.hash)} ${c.date} ${c.subject}`);
-  if (m.pending_commits.length > 30) console.log(`  … altri ${m.pending_commits.length - 30}`);
-  const since = m.commits_since_last_tour ? `  (${m.commits_since_last_tour.length} commit da allora)` : '';
-  console.log(`${pc.bold('Ultimo tour:')} ${m.last_tour ?? 'mai'}${since}`);
+  if (m.pending_commits.length > 30) console.log(`  … ${m.pending_commits.length - 30} more`);
+  const since = m.commits_since_last_tour ? `  (${plural(m.commits_since_last_tour.length, 'commit')} since then)` : '';
+  console.log(`${pc.bold('Last tour:')}   ${m.last_tour ?? 'never'}${since}`);
   if (m.unwrapped_sessions.length) {
-    console.log(pc.yellow('Sessioni chiuse senza wrap:'));
-    for (const u of m.unwrapped_sessions) console.log(`  ${u.ended_at.slice(0, 10)}  ${u.commits} commit non registrati  ${pc.dim(`(${u.from ?? 'inizio'}..${u.to})`)}`);
+    console.log(pc.yellow('Sessions closed without a wrap:'));
+    for (const u of m.unwrapped_sessions) console.log(`  ${u.ended_at.slice(0, 10)}  ${plural(u.commits, 'unrecorded commit')}  ${pc.dim(`(${u.from ?? 'start'}..${u.to})`)}`);
   }
   if (m.broken_refs.length) {
-    console.log(pc.red('File citati che non esistono più:'));
+    console.log(pc.red('Referenced files that no longer exist:'));
     groupByRef(m.broken_refs).forEach((l) => console.log(l));
   }
   if (m.untracked_refs.length) {
-    console.log(pc.yellow('File citati ma non versionati da git (esistono solo in questa copia di lavoro):'));
+    console.log(pc.yellow('Referenced files that git does not track (they exist only in this working copy):'));
     groupByRef(m.untracked_refs).forEach((l) => console.log(l));
   }
   if (m.protected_sections.length) {
-    console.log(pc.yellow('Sezioni protette (da non sovrascrivere senza chiedere):'));
+    console.log(pc.yellow('Protected sections (not to be overwritten without asking):'));
     for (const p of m.protected_sections) {
-      console.log(`  ${p.file}#${p.id}  ${pc.dim(p.reason === 'manual' ? 'marcata manuale' : 'modificata a mano')}`);
+      console.log(`  ${p.file}#${p.id}  ${pc.dim(p.reason === 'manual' ? 'marked manual' : 'edited by hand')}`);
     }
   }
   if (m.unstamped_sections) {
-    console.log(pc.dim(`${m.unstamped_sections} sezioni senza hash (memoria creata prima della CLI): \`pullmino stamp\` le protegge.`));
+    console.log(pc.dim(`${plural(m.unstamped_sections, 'section')} without a hash (memory created before the CLI): \`pullmino stamp\` protects them.`));
   }
   if (!s.git_identity.name || !s.git_identity.email) {
-    console.log(pc.yellow('Autore git non configurato: imposta `git config user.name` e `user.email` prima di committare la memoria.'));
+    console.log(pc.yellow('Git author not configured: set `git config user.name` and `user.email` before committing the memory.'));
   }
 }
 

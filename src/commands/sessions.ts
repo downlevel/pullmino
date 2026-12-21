@@ -4,8 +4,8 @@ import path from 'node:path';
 import { PullminoError } from '../core/errors.js';
 
 /**
- * Trascrizioni delle sessioni Claude Code di un progetto.
- * Percorso e formato non sono un'interfaccia documentata: possono cambiare con un aggiornamento.
+ * Claude Code session transcripts of a project.
+ * Path and format are not a documented interface: they may change with an update.
  */
 export interface SessionFile {
   file: string;
@@ -32,9 +32,9 @@ export function listSessions(root: string): SessionFile[] {
     .map(({ file, date, kb }) => ({ file, date, kb }));
 }
 
-/** Solo i messaggi scritti dall'utente, troncati: servono a capire le intenzioni. */
+/** Only the messages the user wrote, truncated: they help understand the intentions. */
 export function sessionUserMessages(file: string, maxChars = 20000): string[] {
-  if (!fs.existsSync(file)) throw new PullminoError(`trascrizione non trovata: ${file}`);
+  if (!fs.existsSync(file)) throw new PullminoError(`transcript not found: ${file}`);
   const messages: string[] = [];
   let used = 0;
   for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
@@ -57,7 +57,7 @@ export function sessionUserMessages(file: string, maxChars = 20000): string[] {
     const out = `[${(row.timestamp ?? '').slice(0, 10)}] ${text.slice(0, 600)}${text.length > 600 ? ' …' : ''}`;
     used += out.length;
     if (used > maxChars) {
-      messages.push('… (troncato: usa --max per leggerne di più)');
+      messages.push('… (truncated: use --max to read more)');
       break;
     }
     messages.push(out);

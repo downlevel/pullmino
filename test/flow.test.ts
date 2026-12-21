@@ -10,8 +10,8 @@ import { MEMORY_FILES } from '../src/core/project.js';
 import { parseMemory } from '../src/memory/sections.js';
 import { commit, read, sh, useSandbox, write } from './helpers.js';
 
-/** Il percorso che seguono le skill: bootstrap, lavoro, wrap, secondo wrap, modifica a mano, tour. */
-describe('flusso completo come lo eseguono le skill', () => {
+/** The path the skills follow: bootstrap, work, wrap, second wrap, hand edit, tour. In both template languages. */
+describe('complete flow as the skills run it', () => {
   const box = useSandbox();
   const target = () => ({ cwd: box.repo });
   const apply = (yaml: string, extra: Record<string, unknown> = {}) => {
@@ -19,32 +19,32 @@ describe('flusso completo come lo eseguono le skill', () => {
     fs.writeFileSync(file, yaml);
     return runApply({ ...target(), input: file, ...extra });
   };
-  const templates = path.resolve('skills/_shared/templates');
   const indent = (text: string) => text.split('\n').map((l) => (l ? `    ${l}` : '')).join('\n');
 
-  it('dal bootstrap al tour', () => {
-    const phase1 = commit(box.repo, 'primo', { 'src/app.js': 'app\n', 'README.md': '# demo\n' });
-    commit(box.repo, 'secondo', { 'src/db.js': 'db\n' });
+  it.each(['en', 'it'] as const)('from bootstrap to tour (%s templates)', (language) => {
+    const templates = path.resolve('skills/_shared/templates', language);
+    const phase1 = commit(box.repo, 'first', { 'src/app.js': 'app\n', 'README.md': '# demo\n' });
+    commit(box.repo, 'second', { 'src/db.js': 'db\n' });
 
-    // --- bootstrap: init, commit del CLAUDE.md, sei create dai modelli
-    const init = runInit({ ...target(), name: 'demo', description: 'Una demo', deploy: 'raspberry', mode: 'public', claudeMd: true });
-    expect(init.claude_md).toBe('aggiunta');
+    // --- bootstrap: init, CLAUDE.md commit, six creates from the templates
+    const init = runInit({ ...target(), name: 'demo', description: 'A demo', deploy: 'raspberry', mode: 'public', language, claudeMd: true });
+    expect(init.claude_md).toBe('added');
     sh(box.repo, 'add', 'CLAUDE.md');
-    sh(box.repo, 'commit', '-q', '-m', 'Collega la memoria PullMino in CLAUDE.md', '--', 'CLAUDE.md');
+    sh(box.repo, 'commit', '-q', '-m', 'Connect the PullMino memory in CLAUDE.md', '--', 'CLAUDE.md');
     const linked = sh(box.repo, 'rev-parse', '--short', 'HEAD');
 
     const fill = (name: string) =>
       fs.readFileSync(path.join(templates, name), 'utf8')
-        .replaceAll('{{NOME}}', 'demo')
-        .replace(/\{\{id-zona\}\}/g, 'cuore')
+        .replaceAll('{{NAME}}', 'demo')
+        .replace(/pm:id=\{\{[^}]+\}\}/g, 'pm:id=core')
         .replace(/source=\{\{[^}]+\}\}/g, 'source=ricostruito')
         .replace(/date=\{\{[^}]+\}\}/g, 'date=2026-11-01')
-        .replace(/\{\{AAAA-MM-GG\}\}/g, '2026-11-14')
-        .replace(/\{\{`percorso\/file`\}\}/g, '`src/app.js`')
-        .replace(/\{\{[^}]*\}\}/g, 'Testo di prova con `src/app.js`.');
-    const older = `\n## 2026-10-01 · Prima fase\n<!-- pm:entry head=${phase1} source=ricostruito -->\n- Avvio.\n`;
+        .replace(/^## \{\{[^}]+\}\} ·/gm, '## 2026-11-14 ·')
+        .replace(/\{\{`[^`]+`\}\}/g, '`src/app.js`')
+        .replace(/\{\{[^}]*\}\}/g, 'Sample text with `src/app.js`.');
+    const older = `\n## 2026-10-01 · First phase\n<!-- pm:entry head=${phase1} source=ricostruito -->\n- Kick-off.\n`;
     const ops = MEMORY_FILES.map((name) => `- op: create\n  file: ${name}\n  content: |\n${indent(fill(name) + (name === 'JOURNAL.md' ? older : ''))}`).join('\n');
-    const boot = apply(ops, { commit: 'bootstrap della memoria', today: '2026-11-14' });
+    const boot = apply(ops, { commit: 'memory bootstrap', today: '2026-11-14' });
     expect(boot.rejected).toEqual([]);
     expect(boot.applied).toHaveLength(6);
     expect(boot.commit?.committed).toBe(true);
@@ -56,7 +56,7 @@ describe('flusso completo come lo eseguono le skill', () => {
     expect(sh(box.repo, 'status', '--porcelain')).toBe('');
     expect(read(box.repo, '.pullmino/config.yml')).toContain('deploy: raspberry');
 
-    // --- una sessione di lavoro, poi il wrap
+    // --- a work session, then the wrap
     const work = commit(box.repo, 'login', { 'src/auth.js': 'auth\n' });
     expect(getStatus(target()).memory?.pending_commits).toHaveLength(1);
     const wrap = apply(
@@ -64,22 +64,22 @@ describe('flusso completo come lo eseguono le skill', () => {
   title: Login
   source: sessione
   content: |
-    - Aggiunto il login in \`src/auth.js\`, scelto al posto di OAuth perché c'è un solo utente.
+    - Added login in \`src/auth.js\`, chosen over OAuth because there is a single user.
 - op: replace
   file: NEXT.md
   id: punto
   content: |
-    Il login c'è. Manca il logout.
+    Login is there. Logout is missing.
 - op: add
   file: DECISIONS.md
   id: d-002
-  title: D-002 · Login semplice
+  title: D-002 · Simple login
   source: sessione
   date: 2026-11-20
   content: |
-    **Contesto:** serve un accesso.
-    **Scelta:** password.
-    **File:** \`src/auth.js\`
+    **Context:** access is needed.
+    **Choice:** password.
+    **Files:** \`src/auth.js\`
 `,
       { commit: 'wrap: login', today: '2026-11-20' },
     );
@@ -87,34 +87,35 @@ describe('flusso completo come lo eseguono le skill', () => {
     expect(wrap.pending_commits).toBe(0);
     expect(sh(box.repo, 'log', '-1', '--format=%s')).toBe('[pullmino] wrap: login');
 
-    // --- secondo wrap nella stessa sessione: si aggiorna la voce, non se ne crea un'altra
+    // --- second wrap in the same session: the entry is updated, no new one is created
     const more = commit(box.repo, 'logout', { 'src/auth.js': 'auth\nlogout\n' });
-    const second = apply('- op: journal-update\n  title: Login e logout\n  append: |\n    - Aggiunto il logout.\n', { commit: 'wrap: login e logout', today: '2026-11-20' });
+    const second = apply('- op: journal-update\n  title: Login and logout\n  append: |\n    - Added logout.\n', { commit: 'wrap: login and logout', today: '2026-11-20' });
     expect(second.rejected).toEqual([]);
     const after = parseMemory(read(box.repo, '.pullmino/JOURNAL.md')).sections;
     expect(after).toHaveLength(3);
-    expect(after[0]?.title).toBe('2026-11-20 · Login e logout');
+    expect(after[0]?.title).toBe('2026-11-20 · Login and logout');
     expect(after[0]?.attrs.head).toBe(more);
     expect(after[0]?.body.filter((l) => l.trim())).toHaveLength(2);
     expect(work).not.toBe(more);
 
-    // --- l'utente corregge a mano una sezione: il wrap successivo non la sovrascrive
-    write(box.repo, '.pullmino/NEXT.md', read(box.repo, '.pullmino/NEXT.md').replace('Manca il logout.', 'Nota mia: non toccare il login prima di gennaio.'));
-    sh(box.repo, 'commit', '-q', '-am', 'appunto a mano');
-    const blocked = apply('- op: replace\n  file: NEXT.md\n  id: punto\n  content: Sovrascritto.\n- op: replace\n  file: NEXT.md\n  id: da-fare\n  content: "- [ ] Avanti."\n', { today: '2026-11-21' });
+    // --- the user fixes a section by hand: the next wrap does not overwrite it
+    write(box.repo, '.pullmino/NEXT.md', read(box.repo, '.pullmino/NEXT.md').replace('Logout is missing.', 'My note: do not touch login before January.'));
+    sh(box.repo, 'commit', '-q', '-am', 'note by hand');
+    const blocked = apply('- op: replace\n  file: NEXT.md\n  id: punto\n  content: Overwritten.\n- op: replace\n  file: NEXT.md\n  id: da-fare\n  content: "- [ ] Onward."\n', { today: '2026-11-21' });
     expect(blocked.rejected).toHaveLength(1);
-    expect(blocked.rejected[0]?.reason).toContain('modificata a mano');
+    expect(blocked.rejected[0]?.reason).toContain('edited by hand');
     expect(blocked.applied).toHaveLength(1);
     const next = read(box.repo, '.pullmino/NEXT.md');
-    expect(next).toContain('Nota mia: non toccare il login prima di gennaio.');
-    expect(next).toContain('- [ ] Avanti.');
+    expect(next).toContain('My note: do not touch login before January.');
+    expect(next).toContain('- [ ] Onward.');
     expect(getStatus(target()).memory?.protected_sections).toEqual([{ file: 'NEXT.md', id: 'punto', reason: 'edited' }]);
 
-    // --- il tour legge tutto questo senza modificare nulla
+    // --- the tour reads all of this without changing anything
     const before = sh(box.repo, 'status', '--porcelain');
     const tour = buildTour(target());
-    expect(tour.parts.find((p) => p.key === 'dove-eri-rimasto')?.markdown).toContain('Nota mia');
-    expect(tour.parts.find((p) => p.key === 'dove-eri-rimasto')?.markdown).toContain('Login e logout');
+    expect(tour.parts.find((p) => p.key === 'dove-eri-rimasto')?.markdown).toContain('My note');
+    expect(tour.parts.find((p) => p.key === 'dove-eri-rimasto')?.markdown).toContain('Login and logout');
+    expect(tour.parts.find((p) => p.key === 'attenzione')?.markdown).toContain('`src/app.js`');
     expect(sh(box.repo, 'status', '--porcelain')).toBe(before);
   });
 });

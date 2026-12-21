@@ -7,15 +7,15 @@ import { requireMemory, type Target } from '../core/project.js';
 import { getStatus } from './status.js';
 
 export interface AutoWrapOptions extends Target {
-  /** Mostra il comando senza eseguirlo. */
+  /** Shows the command without running it. */
   dryRun?: boolean;
   model?: string;
-  /** Sostituisce l'esecuzione di `claude` (usato nei test). */
+  /** Replaces running `claude` (used in the tests). */
   run?: (command: string, args: string[], cwd: string) => { status: number | null; output: string };
 }
 
 export interface AutoWrapReport {
-  /** Perché non c'è stato nulla da fare, oppure null se il wrap è partito. */
+  /** Why there was nothing to do, or null if the wrap started. */
   skipped: string | null;
   command: string[];
   ops_dir: string | null;
@@ -26,9 +26,9 @@ export interface AutoWrapReport {
 }
 
 /**
- * Wrap di recupero senza una sessione interattiva: lancia `claude -p` con la skill in modalità `--auto`.
- * L'agente può solo leggere, eseguire `pullmino` e scrivere il file delle operazioni in una cartella temporanea.
- * Chi scrive la memoria resta `pullmino apply`, con tutte le garanzie.
+ * Catch-up wrap without an interactive session: runs `claude -p` with the skill in `--auto` mode.
+ * The agent can only read, run `pullmino` and write the operations file in a temporary folder.
+ * The memory is still written by `pullmino apply`, with all the guarantees.
  */
 export function runAutoWrap(options: AutoWrapOptions = {}): AutoWrapReport {
   const { root } = requireMemory(options);
@@ -36,7 +36,7 @@ export function runAutoWrap(options: AutoWrapOptions = {}): AutoWrapReport {
   const pending = before?.pending_commits.length ?? 0;
   const report: AutoWrapReport = { skipped: null, command: [], ops_dir: null, exit_code: null, output: '', pending_before: pending, pending_after: pending };
   if (!pending) {
-    report.skipped = 'nessun commit da coprire: la memoria è già aggiornata';
+    report.skipped = 'no commits to cover: the memory is already up to date';
     return report;
   }
 

@@ -12,11 +12,11 @@ import { listSessions } from './sessions.js';
 import { getStatus } from './status.js';
 
 /**
- * Prepara per l'agente i dati già filtrati: niente lockfile, binari o diff enormi
- * (riassunti in una riga), niente file di segreti, segreti oscurati nel testo.
+ * Prepares already-filtered data for the agent: no lockfiles, binaries or huge diffs
+ * (summed up in one line), no secret files, secrets redacted in the text.
  */
 export interface ContextOptions extends Target {
-  /** Id della sessione di Claude Code in corso (default: la variabile CLAUDE_CODE_SESSION_ID). */
+  /** Id of the current Claude Code session (default: the CLAUDE_CODE_SESSION_ID variable). */
   session?: string;
   today?: string;
   maxLinesPerFile?: number;
@@ -43,20 +43,20 @@ function numstat(root: string, args: string[]): FileChange[] {
     });
 }
 
-/** Elenco dei file cambiati e diff dei soli file utili, entro i limiti di lunghezza. */
+/** List of the changed files and diff of the useful ones only, within the length limits. */
 function diffSection(root: string, diffArgs: string[], options: ContextOptions, userIgnore: string[]): string {
   const skip = makeSkipper(userIgnore);
   const perFile = options.maxLinesPerFile ?? 200;
   let budget = options.maxLinesTotal ?? 2500;
   const changes = numstat(root, diffArgs);
-  if (!changes.length) return '_Nessuna modifica._\n';
+  if (!changes.length) return '_No changes._\n';
   const list: string[] = [];
   const diffs: string[] = [];
   for (const c of changes) {
-    const size = c.added === null ? 'binario' : `+${c.added} −${c.deleted}`;
+    const size = c.added === null ? 'binary' : `+${c.added} −${c.deleted}`;
     const why = skip(c.file);
     if (why || c.added === null) {
-      list.push(`- \`${c.file}\` (${size}) — contenuto omesso: ${why === 'segreto' ? 'può contenere segreti' : why ? 'file generato o ignorato' : 'binario'}`);
+      list.push(`- \`${c.file}\` (${size}) — content left out: ${why === 'secret' ? 'may contain secrets' : why ? 'generated or ignored file' : 'binary'}`);
       continue;
     }
     list.push(`- \`${c.file}\` (${size})`);
@@ -64,30 +64,30 @@ function diffSection(root: string, diffArgs: string[], options: ContextOptions, 
     const full = (git(['diff', ...diffArgs, '--', c.file], root) ?? '').split('\n');
     const take = Math.min(perFile, budget, full.length);
     budget -= take;
-    const cut = full.length > take ? `\n… (${full.length - take} righe di diff omesse)` : '';
+    const cut = full.length > take ? `\n… (${full.length - take} diff lines left out)` : '';
     diffs.push(`### ${c.file}\n\`\`\`diff\n${full.slice(0, take).join('\n')}${cut}\n\`\`\``);
   }
-  if (budget <= 0) diffs.push('_Limite complessivo raggiunto: gli altri diff sono omessi. Guarda i singoli file se servono._');
+  if (budget <= 0) diffs.push('_Overall limit reached: the other diffs are left out. Look at the single files if you need them._');
   return `${list.join('\n')}\n\n${diffs.join('\n\n')}\n`;
 }
 
 export function contextWrap(options: ContextOptions = {}): string {
   const status = getStatus(options);
   const m = status.memory;
-  if (!m) throw new PullminoError('nessuna memoria per questo repo: usa /pullmino-bootstrap.');
+  if (!m) throw new PullminoError('this repo has no memory: use /pullmino-bootstrap.');
   const { root } = status;
   const { memory } = loadProject(options);
-  const out: string[] = [`# Contesto per il wrap — ${m.name}`, ''];
-  out.push(`- Memoria: \`${m.dir}\` (modalità ${m.mode})`);
-  out.push(`- HEAD: ${status.head ?? 'nessun commit'} sul branch ${status.branch ?? '?'}`);
-  out.push(`- Ultima voce del diario: ${m.last_entry_date ?? '—'}, copre fino a ${m.last_covered_commit ?? '—'}${m.coverage_basis === 'data' ? ' (commit non più nella storia: intervallo stimato per data)' : ''}`);
+  const out: string[] = [`# Wrap context — ${m.name}`, ''];
+  out.push(`- Memory: \`${m.dir}\` (${m.mode} mode, language ${m.language})`);
+  out.push(`- HEAD: ${status.head ?? 'no commits'} on branch ${status.branch ?? '?'}`);
+  out.push(`- Newest journal entry: ${m.last_entry_date ?? '—'}, covers up to ${m.last_covered_commit ?? '—'}${m.coverage_basis === 'date' ? ' (commit no longer in the history: range estimated by date)' : ''}`);
   if (!status.git_identity.name || !status.git_identity.email) {
-    out.push('- **Autore git non configurato**: il commit della memoria verrà rifiutato finché non si impostano `user.name` e `user.email`.');
+    out.push('- **Git author not configured**: the memory commit will be refused until `user.name` and `user.email` are set.');
   }
 
-  out.push('', `## Commit da coprire (${m.pending_commits.length})`, '');
-  if (!m.pending_commits.length) out.push('_Nessuno._');
-  // Il corpo del messaggio è spesso l'unico posto in cui è scritto il perché di un commit.
+  out.push('', `## Commits to cover (${m.pending_commits.length})`, '');
+  if (!m.pending_commits.length) out.push('_None._');
+  // The message body is often the only place where the why of a commit is written.
   const line = (c: Commit) => {
     const bodyText = (git(['log', '-1', '--format=%b', c.hash], root) ?? '').trim();
     const quoted = bodyText ? bodyText.split('\n').slice(0, 12).map((l) => `  > ${l}`) : [];
@@ -101,7 +101,7 @@ export function contextWrap(options: ContextOptions = {}): string {
       ? m.last_covered_commit
       : (git(['rev-parse', '--verify', '-q', `${oldest}^`], root) ?? EMPTY_TREE);
 
-  // Se l'hook ha annotato l'inizio della sessione, si sa quali commit sono nati qui e quali altrove.
+  // If the hook noted the start of the session, we know which commits were made here and which elsewhere.
   const session = m.current_session;
   const inSession = session ? sessionCommits(root, session) : null;
   const mine = new Set((inSession ?? []).map((c) => c.hash));
@@ -111,66 +111,66 @@ export function contextWrap(options: ContextOptions = {}): string {
   if (m.pending_commits.length && base) {
     if (!inSession) {
       out.push(...m.pending_commits.map(line), '');
-      out.push("_L'inizio di questa sessione non è noto (hook non installato, o storia riscritta): distingui tu i commit che non vengono da questa sessione._");
-      out.push('', '## Modifiche dei commit da coprire', '', diffSection(root, [base, 'HEAD'], options, ignore));
+      out.push('_The start of this session is not known (hook not installed, or history rewritten): tell apart yourself the commits that do not come from this session._');
+      out.push('', '## Changes in the commits to cover', '', diffSection(root, [base, 'HEAD'], options, ignore));
     } else {
-      out.push(`### Di questa sessione (${own.length})`, '', ...(own.length ? own.map(line) : ['_Nessuno._']), '');
-      out.push(`### Fatti fuori da questa sessione (${outside.length})`, '');
-      if (!outside.length) out.push('_Nessuno._');
+      out.push(`### From this session (${own.length})`, '', ...(own.length ? own.map(line) : ['_None._']), '');
+      out.push(`### Made outside this session (${outside.length})`, '');
+      if (!outside.length) out.push('_None._');
       else {
-        out.push('_Vanno in una voce di diario separata, con provenienza `ricostruito`: non conosci il perché, hai solo i messaggi._', '');
+        out.push('_They go in a separate journal entry, with provenance `ricostruito`: you do not know the why, you only have the messages._', '');
         out.push(...outside.map(line));
       }
       const cut = session?.head ?? null;
-      if (outside.length && cut) out.push('', '## Modifiche dei commit fatti fuori da questa sessione', '', diffSection(root, [base, cut], options, ignore));
-      if (own.length) out.push('', '## Modifiche dei commit di questa sessione', '', diffSection(root, [outside.length && cut ? cut : base, 'HEAD'], options, ignore));
+      if (outside.length && cut) out.push('', '## Changes in the commits made outside this session', '', diffSection(root, [base, cut], options, ignore));
+      if (own.length) out.push('', '## Changes in the commits of this session', '', diffSection(root, [outside.length && cut ? cut : base, 'HEAD'], options, ignore));
     }
   }
   if (m.unwrapped_sessions.length) {
-    out.push('', '## Sessioni chiuse senza wrap', '');
-    for (const u of m.unwrapped_sessions) out.push(`- ${u.ended_at.slice(0, 10)}: ${u.commits} commit non registrati (\`${u.from ?? 'inizio'}..${u.to}\`)`);
-    out.push('', "_Sono tra i commit fatti fuori da questa sessione. Le trascrizioni (`pullmino sessions`) possono dire il perché._");
+    out.push('', '## Sessions closed without a wrap', '');
+    for (const u of m.unwrapped_sessions) out.push(`- ${u.ended_at.slice(0, 10)}: ${u.commits} unrecorded ${u.commits === 1 ? 'commit' : 'commits'} (\`${u.from ?? 'start'}..${u.to}\`)`);
+    out.push('', '_They are among the commits made outside this session. The transcripts (`pullmino sessions`) may tell the why._');
   }
   out.push('');
 
-  out.push('## Lavoro non committato', '');
+  out.push('## Uncommitted work', '');
   const porcelain = (git(['status', '--porcelain'], root) ?? '').split('\n').filter((l) => l && !l.slice(3).startsWith('.pullmino/'));
-  if (!porcelain.length) out.push('_Niente._', '');
+  if (!porcelain.length) out.push('_Nothing._', '');
   else {
-    const untracked = porcelain.filter((l) => l.startsWith('??')).map((l) => `- \`${l.slice(3)}\` (nuovo, non tracciato)`);
+    const untracked = porcelain.filter((l) => l.startsWith('??')).map((l) => `- \`${l.slice(3)}\` (new, untracked)`);
     if (untracked.length) out.push(...untracked, '');
     if (status.head) out.push(diffSection(root, ['HEAD'], options, memory?.config.ignore ?? []));
   }
 
   const files = loadMemoryFiles(m.dir);
   const hints = decisionHints(root, base ?? status.head, m.pending_commits);
-  out.push('## Possibili decisioni da registrare', '');
-  if (!hints.length) out.push('_Nessun indizio dai file cambiati. Valgono comunque le scelte fatte a voce in sessione._', '');
+  out.push('## Possible decisions to record', '');
+  if (!hints.length) out.push('_No clues from the changed files. Choices made out loud in the session still count._', '');
   else {
     out.push(...hints.map((h) => `- ${h}`), '');
-    out.push(`_Sono indizi, non decisioni: registra solo le scelte di cui fra sei mesi ci si chiederà il perché, e solo dopo conferma. Prossimo id libero: \`${nextDecisionId(files.get('DECISIONS.md'))}\`._`, '');
+    out.push(`_These are clues, not decisions: record only the choices whose why someone will ask about six months from now, and only after confirmation. Next free id: \`${nextDecisionId(files.get('DECISIONS.md'))}\`._`, '');
   }
 
   const journal = files.get('JOURNAL.md');
   if (journalTooLong(journal)) {
     const months = compactableMonths(journal, options.today ?? new Date().toISOString().slice(0, 10));
-    out.push('## Diario da compattare', '');
-    if (!months.length) out.push('_Il diario supera la lunghezza indicativa, ma non ci sono mesi abbastanza vecchi con più voci._', '');
+    out.push('## Journal to compact', '');
+    if (!months.length) out.push('_The journal is over its rough length, but there are no months old enough with more than one entry._', '');
     else {
-      out.push("_Il diario supera la lunghezza indicativa. Proponi all'utente di riassumere questi mesi in una voce ciascuno (operazione `journal-compact`)._", '');
-      for (const month of months) out.push(`- **${month.month}** (${month.entries.length} voci): ${month.entries.map((t) => t.slice(13)).join('; ')}`);
+      out.push('_The journal is over its rough length. Offer the user to sum up these months in one entry each (`journal-compact` operation)._', '');
+      for (const month of months) out.push(`- **${month.month}** (${month.entries.length} entries): ${month.entries.map((t) => t.slice(13)).join('; ')}`);
       out.push('');
     }
   }
 
-  out.push('## Stato della memoria', '');
+  out.push('## State of the memory', '');
   const notes: string[] = [];
-  for (const b of m.broken_refs) notes.push(`- ${b.file} cita un file che non esiste più: \`${b.ref}\``);
-  for (const u of m.untracked_refs) notes.push(`- ${u.file} cita un file non versionato: \`${u.ref}\``);
+  for (const b of m.broken_refs) notes.push(`- ${b.file} references a file that no longer exists: \`${b.ref}\``);
+  for (const u of m.untracked_refs) notes.push(`- ${u.file} references an untracked file: \`${u.ref}\``);
   for (const p of m.protected_sections) {
-    notes.push(`- ${p.file}#${p.id} è protetta (${p.reason === 'manual' ? 'marcata manuale' : 'modificata a mano'}): per cambiarla serve il sì dell'utente e \`--force ${p.id}\``);
+    notes.push(`- ${p.file}#${p.id} is protected (${p.reason === 'manual' ? 'marked manual' : 'edited by hand'}): changing it needs the user's yes and \`--force ${p.id}\``);
   }
-  out.push(...(notes.length ? notes : ['_Niente da segnalare._']));
+  out.push(...(notes.length ? notes : ['_Nothing to report._']));
 
   return redactSecrets(out.join('\n') + '\n').text;
 }
@@ -186,30 +186,30 @@ export function contextBootstrap(options: ContextOptions = {}): string {
   const { root } = status;
   const skip = makeSkipper();
   const tracked = (git(['ls-files'], root) ?? '').split('\n').filter(Boolean);
-  const out: string[] = [`# Contesto per il bootstrap — ${path.basename(root)}`, ''];
+  const out: string[] = [`# Bootstrap context — ${path.basename(root)}`, ''];
 
-  if (status.memory) out.push(`> **La memoria esiste già** in \`${status.memory.dir}\`. Non rigenerarla senza una richiesta esplicita.`, '');
+  if (status.memory) out.push(`> **The memory already exists** in \`${status.memory.dir}\`. Do not regenerate it without an explicit request.`, '');
   out.push(`- Repo: \`${root}\``);
-  out.push(`- Remote: ${git(['remote', 'get-url', 'origin'], root)?.replace(/\/\/[^@/]+@/, '//') ?? 'nessuno'}`);
-  out.push(`- HEAD: ${status.head ?? 'nessun commit'} sul branch ${status.branch ?? '?'}`);
+  out.push(`- Remote: ${git(['remote', 'get-url', 'origin'], root)?.replace(/\/\/[^@/]+@/, '//') ?? 'none'}`);
+  out.push(`- HEAD: ${status.head ?? 'no commits'} on branch ${status.branch ?? '?'}`);
   const id = gitIdentity(root);
-  out.push(`- Autore git: ${id.name && id.email ? 'configurato' : '**non configurato** (serve prima di committare la memoria)'}`);
-  out.push(`- File tracciati: ${tracked.length}`);
+  out.push(`- Git author: ${id.name && id.email ? 'configured' : '**not configured** (needed before committing the memory)'}`);
+  out.push(`- Tracked files: ${tracked.length}`);
 
-  out.push('', '## Manifest e configurazioni trovati', '');
+  out.push('', '## Manifests and configuration found', '');
   const manifests = tracked.filter((f) => MANIFESTS.includes(path.basename(f)) && f.split('/').length <= 3);
-  out.push(manifests.length ? manifests.map((f) => `- \`${f}\``).join('\n') : '_Nessuno._');
+  out.push(manifests.length ? manifests.map((f) => `- \`${f}\``).join('\n') : '_None._');
   const hints: string[] = [];
   if (tracked.some((f) => f === 'vercel.json') || fs.existsSync(path.join(root, '.vercel'))) hints.push('vercel');
-  if (tracked.some((f) => /\.service$|nginx|Caddyfile/i.test(f))) hints.push('servizio su server (systemd/nginx/caddy)');
+  if (tracked.some((f) => /\.service$|nginx|Caddyfile/i.test(f))) hints.push('service on a server (systemd/nginx/caddy)');
   if (tracked.some((f) => /^docker-compose\.ya?ml$/.test(f))) hints.push('docker compose');
-  if (hints.length) out.push('', `Indizi sul deploy: ${hints.join(', ')}.`);
+  if (hints.length) out.push('', `Deploy clues: ${hints.join(', ')}.`);
 
-  out.push('', '## Documenti esistenti', '');
+  out.push('', '## Existing documents', '');
   const docs = tracked.filter((f) => /\.(md|mdx|rst|txt)$/i.test(f) && f.split('/').length <= 2 && !f.startsWith('.pullmino/'));
-  out.push(docs.length ? docs.map((f) => `- \`${f}\``).join('\n') : '_Nessuno._');
+  out.push(docs.length ? docs.map((f) => `- \`${f}\``).join('\n') : '_None._');
 
-  out.push('', '## Struttura (file per cartella)', '');
+  out.push('', '## Structure (files per folder)', '');
   const dirs = new Map<string, number>();
   for (const f of tracked) {
     if (skip(f)) continue;
@@ -218,7 +218,7 @@ export function contextBootstrap(options: ContextOptions = {}): string {
   }
   out.push([...dirs].sort((a, b) => b[1] - a[1]).slice(0, 40).map(([d, n]) => `- \`${d}/\` ${n}`).join('\n'));
 
-  out.push('', '## File più grandi (righe)', '');
+  out.push('', '## Largest files (lines)', '');
   const sizes = tracked
     .filter((f) => !skip(f) && /\.(ts|tsx|js|jsx|mjs|py|go|rs|java|kt|rb|php|cs|c|cpp|h|swift|vue|svelte|sql|sh)$/.test(f))
     .map((f) => {
@@ -230,40 +230,40 @@ export function contextBootstrap(options: ContextOptions = {}): string {
     })
     .sort((a, b) => b.n - a.n)
     .slice(0, 15);
-  out.push(sizes.map((s) => `- \`${s.f}\` ${s.n}`).join('\n') || '_Nessuno._');
+  out.push(sizes.map((s) => `- \`${s.f}\` ${s.n}`).join('\n') || '_None._');
 
-  out.push('', '## File più modificati (numero di commit)', '');
+  out.push('', '## Most changed files (number of commits)', '');
   const churn = new Map<string, number>();
   for (const f of (git(['log', '--format=', '--name-only'], root) ?? '').split('\n')) {
     if (f && !skip(f) && !f.startsWith('.pullmino/')) churn.set(f, (churn.get(f) ?? 0) + 1);
   }
-  out.push([...churn].sort((a, b) => b[1] - a[1]).slice(0, 20).map(([f, n]) => `- \`${f}\` ${n}`).join('\n') || '_Nessuno._');
+  out.push([...churn].sort((a, b) => b[1] - a[1]).slice(0, 20).map(([f, n]) => `- \`${f}\` ${n}`).join('\n') || '_None._');
 
-  out.push('', '## Storia (dal più vecchio)', '');
+  out.push('', '## History (oldest first)', '');
   const log = (git(['log', '--reverse', '--format=%h %cs %s'], root) ?? '').split('\n').filter(Boolean);
   const maxLog = 400;
-  out.push(log.length ? log.slice(-maxLog).map((l) => `- ${l}`).join('\n') : '_Nessun commit._');
-  if (log.length > maxLog) out.push(`\n_(mostrati gli ultimi ${maxLog} di ${log.length} commit)_`);
+  out.push(log.length ? log.slice(-maxLog).map((l) => `- ${l}`).join('\n') : '_No commits._');
+  if (log.length > maxLog) out.push(`\n_(showing the last ${maxLog} of ${log.length} commits)_`);
 
-  out.push('', '## TODO, FIXME, HACK nel codice', '');
+  out.push('', '## TODO, FIXME, HACK in the code', '');
   const todos = (git(['grep', '-n', '-I', '-E', '\\b(TODO|FIXME|HACK|XXX)\\b', '--', '.', ':(exclude).pullmino', ':(exclude)*.md'], root) ?? '')
     .split('\n')
     .filter((l) => l && !skip(l.split(':')[0] ?? ''));
-  out.push(todos.length ? todos.slice(0, 60).map((l) => `- ${l.slice(0, 200)}`).join('\n') : '_Nessuno._');
-  if (todos.length > 60) out.push(`\n_(altri ${todos.length - 60} omessi)_`);
+  out.push(todos.length ? todos.slice(0, 60).map((l) => `- ${l.slice(0, 200)}`).join('\n') : '_None._');
+  if (todos.length > 60) out.push(`\n_(${todos.length - 60} more left out)_`);
 
-  out.push('', '## Branch non uniti e lavoro non committato', '');
+  out.push('', '## Unmerged branches and uncommitted work', '');
   const branches = (git(['branch', '-a', '--no-merged'], root) ?? '').split('\n').map((l) => l.trim()).filter(Boolean);
-  out.push(branches.length ? branches.map((b) => `- branch non unito: ${b}`).join('\n') : '- Nessun branch non unito.');
+  out.push(branches.length ? branches.map((b) => `- unmerged branch: ${b}`).join('\n') : '- No unmerged branches.');
   const dirty = (git(['status', '--porcelain'], root) ?? '').split('\n').filter(Boolean);
-  out.push(dirty.length ? `- ${dirty.length} file con modifiche non committate:\n${dirty.slice(0, 30).map((l) => `  - ${l}`).join('\n')}` : '- Nessuna modifica non committata.');
+  out.push(dirty.length ? `- ${dirty.length} ${dirty.length === 1 ? 'file' : 'files'} with uncommitted changes:\n${dirty.slice(0, 30).map((l) => `  - ${l}`).join('\n')}` : '- No uncommitted changes.');
 
-  out.push('', '## Trascrizioni delle sessioni Claude Code', '');
+  out.push('', '## Claude Code session transcripts', '');
   const sessions = listSessions(root);
   out.push(
     sessions.length
-      ? sessions.map((s) => `- ${s.date} ${s.kb} KB \`${s.file}\``).join('\n') + '\n\nLeggi ciò che ha scritto l\'utente con `pullmino sessions show <file>`.'
-      : '_Nessuna: per il perché delle scelte restano i documenti, le PR e l\'intervista._',
+      ? sessions.map((s) => `- ${s.date} ${s.kb} KB \`${s.file}\``).join('\n') + '\n\nRead what the user wrote with `pullmino sessions show <file>`.'
+      : '_None: for the why of the choices there are the documents, the PRs and the interview._',
   );
 
   return redactSecrets(out.join('\n') + '\n').text;

@@ -1,4 +1,4 @@
-# {{NOME}} – Architettura
+# {{NAME}} – Architettura
 
 ## Mappa
 <!-- pm:id=mappa -->

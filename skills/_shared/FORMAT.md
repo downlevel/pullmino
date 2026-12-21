@@ -1,177 +1,183 @@
-# Formato della memoria PullMino
+# PullMino memory format
 
-Regole comuni a tutte le skill PullMino. Leggile per intero prima di leggere o scrivere la memoria.
+Rules shared by all PullMino skills. Read them in full before reading or writing the memory.
 
-## La regola principale
+## The main rule
 
-**Non modificare mai i file di memoria direttamente** (niente Edit, Write, sed). Si scrive solo attraverso `pullmino apply`, che applica le garanzie: protegge ciò che l'utente ha scritto a mano, oscura i segreti, scrive tutto o niente, registra l'HEAD nel diario e fa il commit.
+**Never edit the memory files directly** (no Edit, Write, sed). Write only through `pullmino apply`, which enforces the guarantees: it protects what the user wrote by hand, redacts secrets, writes everything or nothing, records HEAD in the journal and makes the commit.
 
-Se il comando `pullmino` non esiste, fermati e dillo all'utente (si installa con `npm link` nella cartella del progetto PullMino).
+If the `pullmino` command does not exist, stop and tell the user (it is installed with `npm link` in the PullMino project folder).
 
-## Dove sta la memoria
+## Where the memory lives
 
 ```
 pullmino status
 ```
 
-dice dove sta la memoria, fino a che commit è aggiornata, quali commit restano da coprire, quali file citati non esistono più o non sono versionati, quali sezioni sono protette. Non ricalcolare queste cose a mano.
+tells you where the memory is, up to which commit it is current, which commits are still to be covered, which referenced files no longer exist or are not versioned, and which sections are protected. Do not work these out by hand.
 
-| Modalità | Cartella della memoria | Commit git |
+| Mode | Memory folder | Git commit |
 |---|---|---|
-| `public` | `<repo>/.pullmino/` | sì, un commit marcato `[pullmino]` |
-| `private` | `~/.pullmino/vault/<id>/` | no, nessun file nel repo |
+| `public` | `<repo>/.pullmino/` | yes, one commit marked `[pullmino]` |
+| `private` | `~/.pullmino/vault/<id>/` | no, no files in the repo |
 
-## I file
+## The files
 
-| File | Contenuto | Lunghezza massima indicativa |
+| File | Content | Rough maximum length |
 |---|---|---|
-| `config.yml` | id, nome, descrizione, lingua, deploy (testo libero: `vps`, `vercel`, `raspberry`, `locale`…), modalità | — |
-| `OVERVIEW.md` | cos'è, a cosa serve, stack, come si avvia, dove gira | 60 righe |
-| `ARCHITECTURE.md` | moduli, flussi principali, dipendenze esterne, dove sta la logica importante | 120 righe |
-| `DECISIONS.md` | decisioni: contesto, scelta, alternative scartate | 15 righe per voce |
-| `JOURNAL.md` | diario per sessione, dalla voce più recente alla più vecchia | 150 righe |
-| `NEXT.md` | dove sono rimasto, cosa manca, cosa non funziona, idee | 50 righe |
-| `HOTSPOTS.md` | zone fragili, hack, debiti tecnici | 60 righe |
+| `config.yml` | id, name, description, language, deploy (free text: `vps`, `vercel`, `raspberry`, `local`…), mode | — |
+| `OVERVIEW.md` | what it is, what it is for, stack, how to start it, where it runs | 60 lines |
+| `ARCHITECTURE.md` | modules, main flows, external dependencies, where the important logic lives | 120 lines |
+| `DECISIONS.md` | decisions: context, choice, rejected alternatives | 15 lines per entry |
+| `JOURNAL.md` | journal by session, newest entry first | 150 lines |
+| `NEXT.md` | where I left off, what is missing, what is broken, ideas | 50 lines |
+| `HOTSPOTS.md` | fragile areas, hacks, technical debt | 60 lines |
 
-I modelli sono in `~/.claude/skills/pullmino-bootstrap/templates/`.
+The templates are in `~/.claude/skills/pullmino-bootstrap/templates/<language>/` (`en` or `it`; for any other language start from `en` and translate the headings).
 
-## Regole di scrittura
+## Language
 
-1. **Scrivi per un umano che torna dopo mesi.** Frasi brevi e complete, niente gergo interno, niente elenchi di file senza spiegazione. Meglio una cosa in meno che una pagina in più.
-2. **Usa la lingua indicata in `config.yml`** (default: italiano).
-3. **Cita file concreti**: percorsi relativi alla radice del repo, tra backtick, con almeno una `/` quando possibile (es. `src/auth/session.ts`, `src/auth/session.ts:42`). Cita solo file che esistono davvero: vengono verificati (tranne nel diario, che è storia: una voce può citare un file poi cancellato). Non mettere tra backtick cose che non sono file ma contengono una `/` (es. il nome di un repo GitHub).
-4. **File non versionati.** Se citi un file che git non versiona (non ancora committato, o ignorato), dillo nel testo ("non committato") e non metterlo tra i file "da leggere per primi": chi legge la memoria da un'altra copia del repo non lo trova.
-5. **Non duplicare i documenti del progetto.** Se il progetto ha già documenti propri (un `ARCHITECTURE.md` alla radice, una roadmap, una guida di installazione), la memoria li riassume in poche righe e rimanda a loro. Non li ricopia.
-6. **Non inventare motivazioni.** Se non sai perché una cosa è fatta così, scrivilo ("motivo non noto") oppure chiedilo all'utente.
-7. **Mai segreti.** Non leggere i file `.env*`. Non scrivere nella memoria chiavi, token, password, stringhe di connessione con credenziali: scrivi solo il nome della variabile. `pullmino apply` oscura ciò che riconosce, ma non contarci.
-8. **Modifiche mirate.** Cambia solo le sezioni che devono cambiare.
+Write the memory in the language set in `config.yml` (`language`). This applies to everything you write: section titles, journal entries, decisions.
 
-## Ancore
+Some words are **identifiers**, not text, and always stay as they are, whatever the language: the section ids in the anchors (`punto`, `da-fare`, `rotto`, `idee`, `in-breve`, `avvio`, `mappa`, `da-leggere`…) and the provenance values (`sessione`, `utente`, `documento`, `ricostruito`). The commands look for them by name.
 
-Ogni sezione gestita ha un'ancora subito sotto il titolo:
+## Writing rules
+
+1. **Write for a human coming back after months.** Short, complete sentences, no internal jargon, no lists of files without an explanation. One thing less is better than one page more.
+2. **Use the language set in `config.yml`** (see above).
+3. **Reference concrete files**: paths relative to the repo root, in backticks, with at least one `/` when possible (e.g. `src/auth/session.ts`, `src/auth/session.ts:42`). Reference only files that really exist: they are checked (except in the journal, which is history: an entry may mention a file that was later deleted). Do not put in backticks things that are not files but contain a `/` (e.g. the name of a GitHub repo).
+4. **Unversioned files.** If you reference a file that git does not track (not committed yet, or ignored), say so in the text ("not committed") and do not list it among the files "to read first": whoever reads the memory from another copy of the repo will not find it.
+5. **Do not duplicate the project's documents.** If the project already has documents of its own (an `ARCHITECTURE.md` at the root, a roadmap, an installation guide), the memory sums them up in a few lines and points to them. It does not copy them.
+6. **Do not make up reasons.** If you do not know why something is done a certain way, say so ("reason unknown") or ask the user.
+7. **Never secrets.** Do not read `.env*` files. Never write keys, tokens, passwords or connection strings with credentials into the memory: write only the variable name. `pullmino apply` redacts what it recognizes, but do not rely on it.
+8. **Targeted changes.** Change only the sections that need to change.
+
+## Anchors
+
+Every managed section has an anchor right below its title:
 
 ```markdown
-## Autenticazione
+## Authentication
 <!-- pm:id=auth hash=3fa9c1d2 -->
 ```
 
-- L'**id** è breve, minuscolo, con trattini, stabile nel tempo e unico nel file. Le operazioni indicano le sezioni per id, non per titolo.
-- L'**hash** lo scrive `pullmino apply`: non scriverlo e non correggerlo mai tu. Serve a riconoscere le modifiche fatte a mano.
+- The **id** is short, lowercase, hyphenated, stable over time and unique in the file. Operations refer to sections by id, not by title.
+- The **hash** is written by `pullmino apply`: never write it or fix it yourself. It is how hand edits are recognized.
 
-## Provenienza
+## Provenance
 
-Ogni voce di `DECISIONS.md` e di `JOURNAL.md` dichiara da dove viene l'informazione:
+Every entry in `DECISIONS.md` and `JOURNAL.md` states where its information comes from. The values are identifiers and stay in Italian:
 
-| Valore | Significato | Affidabilità |
+| Value | Meaning | Reliability |
 |---|---|---|
-| `sessione` | detta o decisa durante la sessione di lavoro in corso | alta |
-| `utente` | scritta o confermata dall'utente | alta |
-| `documento` | scritta in un documento del progetto (README, documento di architettura, roadmap, descrizione di una PR): cita quale | buona, ma può essere invecchiata |
-| `ricostruito` | dedotta a posteriori da codice e commit, senza che nessuno l'abbia scritta | ipotesi |
+| `sessione` | said or decided during the current work session | high |
+| `utente` | written or confirmed by the user | high |
+| `documento` | written in a project document (README, architecture document, roadmap, PR description): say which | good, but may be out of date |
+| `ricostruito` | inferred afterwards from code and commits, without anyone having written it down | hypothesis |
 
-- Non promuovere mai da solo una voce `ricostruito` a `utente`: serve la conferma esplicita dell'utente.
-- Una voce ha una sola provenienza. Se mescola fonti diverse, dividila in due voci oppure usa la provenienza meno affidabile tra quelle presenti.
+- Never promote a `ricostruito` entry to `utente` on your own: it needs the user's explicit confirmation.
+- An entry has a single provenance. If it mixes different sources, split it into two entries or use the least reliable provenance among them.
 
-## Le operazioni
+## Operations
 
-Scrivi le operazioni in un file YAML **fuori dal repo** (per esempio in `/tmp`), poi:
+Write the operations in a YAML file **outside the repo** (for example in `/tmp`), then:
 
 ```
-pullmino apply /tmp/pullmino-ops.yml --dry-run      # mostra il diff, non scrive
-pullmino apply /tmp/pullmino-ops.yml --commit "wrap: <titolo>"
+pullmino apply /tmp/pullmino-ops.yml --dry-run      # shows the diff, writes nothing
+pullmino apply /tmp/pullmino-ops.yml --commit "wrap: <title>"
 ```
 
-In YAML i testi su più righe si scrivono con il blocco `|`, senza dover fare escape di virgolette e backtick:
+In YAML, multi-line text goes in a `|` block, with no need to escape quotes and backticks:
 
 ```yaml
-# Nuova voce di diario, in cima. Data di oggi e HEAD li mette il comando.
+# New journal entry, at the top. Today's date and HEAD are added by the command.
 - op: journal-add
-  title: Login con magic link
+  title: Magic link login
   source: sessione
   content: |
-    - Sostituito il login con password con un magic link, perché gli utenti la dimenticavano (`src/auth/magic.ts`).
-    - Scartato OAuth: troppo lavoro per un solo utente.
+    - Replaced password login with a magic link, because users kept forgetting their password (`src/auth/magic.ts`).
+    - Rejected OAuth: too much work for a single user.
 
-# Aggiorna la voce di diario di oggi (secondo wrap nella stessa sessione).
+# Updates today's journal entry (second wrap in the same session).
 - op: journal-update
-  title: Login con magic link e pagina profilo     # facoltativo
+  title: Magic link login and profile page     # optional
   append: |
-    - Aggiunta la pagina profilo (`src/app/profile/page.tsx`).
+    - Added the profile page (`src/app/profile/page.tsx`).
 
-# Sostituisce il contenuto di una sezione esistente (il titolo e l'ancora restano).
+# Replaces the content of an existing section (title and anchor stay).
 - op: replace
   file: NEXT.md
   id: punto
   content: |
-    Il login funziona. Stavo per collegare le notifiche.
+    Login works. I was about to wire up the notifications.
 
-# Aggiunge una sezione nuova, in fondo al file (o dopo la sezione indicata con "after").
+# Adds a new section at the end of the file (or after the section given in "after").
 - op: add
   file: DECISIONS.md
   id: d-004
-  title: D-004 · Magic link al posto della password
+  title: D-004 · Magic link instead of a password
   source: sessione
   date: 2026-11-14
   content: |
-    **Contesto:** …
-    **Scelta:** …
-    **Alternative scartate:** …
-    **File:** `src/auth/magic.ts`
+    **Context:** …
+    **Choice:** …
+    **Rejected alternatives:** …
+    **Files:** `src/auth/magic.ts`
 
-# Riassume in una sola voce tutte le voci di diario di un mese (solo mesi più vecchi di 60 giorni,
-# dopo il sì dell'utente). Data, HEAD e provenienza li ricava il comando dalle voci che sostituisce.
+# Sums up all the journal entries of one month in a single entry (only months older than 60 days,
+# after the user says yes). Date, HEAD and provenance are taken by the command from the entries it replaces.
 - op: journal-compact
   month: 2026-08
   content: |
-    - Rifatta l'importazione dei dati, perché quella vecchia perdeva le righe duplicate (`src/import/run.ts`).
-    - Abbandonato il tema scuro: troppo lavoro per l'uso che se ne fa.
+    - Rewrote the data import, because the old one lost duplicate rows (`src/import/run.ts`).
+    - Dropped the dark theme: too much work for how much it is used.
 
-# Elimina una sezione: solo dopo il sì dell'utente, con --allow-delete.
+# Deletes a section: only after the user says yes, with --allow-delete.
 - op: delete
   file: HOTSPOTS.md
-  id: login-fragile
+  id: fragile-login
 
-# Crea un file che non esiste ancora (solo nel bootstrap): il contenuto è il file intero, con le ancore senza hash.
+# Creates a file that does not exist yet (bootstrap only): the content is the whole file, with anchors without a hash.
 - op: create
   file: OVERVIEW.md
   content: |
-    # nome – Panoramica
+    # name – Overview
 
-    ## In breve
+    ## In short
     <!-- pm:id=in-breve -->
     …
 ```
 
-Cosa fa il comando, e cosa devi fare tu con il risultato:
+What the command does, and what you must do with the result:
 
-- **Operazioni scartate.** Un'operazione su un id che non esiste, malformata o su una sezione protetta viene scartata e segnalata; le altre vengono applicate. Leggi sempre l'elenco delle scartate e correggi.
-- **Sezioni protette.** Una sezione marcata `<!-- pullmino:manual -->` o modificata a mano dall'utente non viene sovrascritta. Mostra all'utente la modifica che vorresti fare e, solo dopo un sì esplicito, ripeti con `--force <id>` (per la voce di diario: `--force journal`).
-- **Segreti.** Se il comando segnala di aver oscurato qualcosa, dillo all'utente.
-- **Avvisi di lunghezza.** Accorcia o compatta.
+- **Rejected operations.** An operation on an id that does not exist, malformed, or on a protected section is rejected and reported; the others are applied. Always read the list of rejected operations and fix them.
+- **Protected sections.** A section marked `<!-- pullmino:manual -->` or edited by hand by the user is not overwritten. Show the user the change you would like to make and, only after an explicit yes, repeat with `--force <id>` (for the journal entry: `--force journal`).
+- **Secrets.** If the command reports that it redacted something, tell the user.
+- **Length warnings.** Shorten or compact.
 
-## Voci del diario
+## Journal entries
 
-- Una voce per sessione, non una per commit. Più commit vicini con lo stesso scopo stanno nella stessa voce.
-- Se la memoria viene aggiornata più volte nella stessa sessione, si aggiorna la voce di quella sessione (`journal-update`) invece di aggiungerne un'altra. Le voci di altre sessioni non si modificano.
-- 2–6 punti: cosa è stato fatto *e perché*, con i file principali.
-- Quando il diario supera la lunghezza massima, `pullmino context wrap` indica i mesi che si possono compattare: proponi all'utente di riassumerli in una voce per mese (`journal-compact`). La voce riassunta prende la provenienza meno affidabile tra quelle che sostituisce.
+- One entry per session, not one per commit. Several nearby commits with the same purpose go in the same entry.
+- If the memory is updated several times in the same session, update that session's entry (`journal-update`) instead of adding another one. Entries from other sessions are never changed.
+- 2–6 points: what was done *and why*, with the main files.
+- When the journal goes over its maximum length, `pullmino context wrap` lists the months that can be compacted: offer the user to sum them up in one entry per month (`journal-compact`). The summary entry takes the least reliable provenance among those it replaces.
 
-## Voci delle decisioni
+## Decision entries
 
 ```markdown
-## D-003 · Titolo della decisione
+## D-003 · Title of the decision
 <!-- pm:id=d-003 source=sessione date=2026-11-14 -->
-**Contesto:** il problema da risolvere.
-**Scelta:** cosa si è deciso.
-**Alternative scartate:** cosa no, e perché.
-**File:** `src/...`
+**Context:** the problem to solve.
+**Choice:** what was decided.
+**Rejected alternatives:** what was not chosen, and why.
+**Files:** `src/...`
 ```
 
-Numerazione progressiva, voci nuove in fondo. Una decisione superata non si cancella: si aggiunge `**Stato:** sostituita da D-00X`.
+Use the labels in the memory's language (in Italian: **Contesto**, **Scelta**, **Alternative scartate**, **File**). Numbering is sequential, new entries go at the end. A superseded decision is not deleted: add `**Status:** superseded by D-00X` (in Italian: `**Stato:** sostituita da D-00X`).
 
-## Cosa non fare mai
+## Never
 
-- Modificare i file di memoria senza passare da `pullmino apply`.
-- Modificare il codice sorgente o qualunque file fuori dalla memoria (unica eccezione: la sezione nel `CLAUDE.md`, previa conferma, tramite `pullmino init --claude-md`).
-- Fare `git push`.
-- Scrivere la memoria durante il lavoro di sviluppo: si scrive solo con `/pullmino-bootstrap` e `/pullmino-wrap`.
+- Edit memory files without going through `pullmino apply`.
+- Edit source code or any file outside the memory (only exception: the section in `CLAUDE.md`, after confirmation, through `pullmino init --claude-md`).
+- `git push`.
+- Write the memory during development work: it is written only with `/pullmino-bootstrap` and `/pullmino-wrap`.

@@ -3,8 +3,8 @@ import path from 'node:path';
 import { git } from '../git/git.js';
 
 /**
- * File citati in un testo di memoria (tra backtick), relativi alla radice del repo.
- * Si considerano i percorsi con almeno una "/" e i nomi di file con estensione.
+ * Files referenced in a memory text (in backticks), relative to the repo root.
+ * Paths with at least one "/" and file names with an extension are considered.
  */
 export function refsIn(text: string): string[] {
   const refs = new Set<string>();
@@ -20,9 +20,9 @@ export function refsIn(text: string): string[] {
 }
 
 export interface RefCheck {
-  /** Percorsi con una "/" che non esistono più. */
+  /** Paths with a "/" that no longer exist. */
   broken: string[];
-  /** File che esistono ma che git non versiona: chi legge la memoria altrove non li trova. */
+  /** Files that exist but git does not track: whoever reads the memory elsewhere will not find them. */
   untracked: string[];
   /** File esistenti e versionati. */
   valid: string[];
@@ -32,7 +32,7 @@ export function checkRefs(root: string, text: string): RefCheck {
   const result: RefCheck = { broken: [], untracked: [], valid: [] };
   for (const ref of refsIn(text)) {
     if (!fs.existsSync(path.join(root, ref))) {
-      // Un nome senza cartella può stare ovunque nel repo: non lo si dà per rotto.
+      // A name without a folder can be anywhere in the repo: it is not considered broken.
       if (ref.includes('/')) result.broken.push(ref);
     } else if (!git(['ls-files', '--', ref], root)) result.untracked.push(ref);
     else result.valid.push(ref);

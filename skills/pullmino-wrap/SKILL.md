@@ -1,82 +1,84 @@
 ---
 name: pullmino-wrap
-description: Chiude una sessione di sviluppo aggiornando la memoria PullMino del progetto - diario, prossimi passi, decisioni prese, zone fragili - a partire da ciò che è successo nella sessione e dai commit non ancora registrati. Usala a fine sessione, quando l'utente dice "chiudiamo", "per oggi basta", "aggiorna la memoria", "salva dove siamo arrivati", "fai il wrap", o dice /pullmino-wrap.
+description: Closes a development session by updating the project's PullMino memory - journal, next steps, decisions taken, fragile areas - from what happened in the session and from the commits not yet recorded. Use it at the end of a session, when the user says "let's wrap up", "that's it for today", "update the memory", "save where we got to", "do the wrap", "chiudiamo", "per oggi basta", "aggiorna la memoria", "fai il wrap", or types /pullmino-wrap.
 ---
 
-# pullmino-wrap — chiusura di sessione
+# pullmino-wrap — closing a session
 
-È l'**unico momento** in cui la memoria del progetto viene aggiornata. Il tuo vantaggio rispetto a qualunque analisi a posteriori: sei appena stato nella sessione, quindi sai *perché* le cose sono state fatte, quali alternative sono state scartate e cosa è rimasto a metà. Usa questo, non limitarti a riassumere i diff.
+This is the **only moment** when the project memory is updated. Your advantage over any after-the-fact analysis: you have just been in the session, so you know *why* things were done, which alternatives were rejected and what was left half-done. Use that, do not just summarize the diffs.
 
-## Prima di tutto
+## First of all
 
-1. Leggi per intero `~/.claude/skills/pullmino-wrap/FORMAT.md`: formato, regole e sintassi delle operazioni.
-2. Esegui `pullmino context wrap` dalla cartella del repo. Ti dà, già filtrati: i commit da coprire con i loro diff, divisi tra quelli di questa sessione e quelli fatti fuori; le sessioni chiuse senza wrap; il lavoro non committato; gli indizi sulle possibili decisioni; i mesi del diario da compattare; lo stato della memoria e le sezioni protette.
-   - Se la memoria non esiste, proponi `/pullmino-bootstrap` e fermati.
-3. Leggi `NEXT.md` e le prime due o tre voci di `JOURNAL.md` nella cartella della memoria. Gli altri file leggili solo se devi modificarli.
+1. Read `~/.claude/skills/pullmino-wrap/FORMAT.md` in full: format, rules and operation syntax.
+2. Run `pullmino context wrap` from the repo folder. It gives you, already filtered: the commits to cover with their diffs, split between those of this session and those made outside it; the sessions closed without a wrap; uncommitted work; clues about possible decisions; the journal months to compact; the state of the memory and the protected sections.
+   - If the memory does not exist, suggest `/pullmino-bootstrap` and stop.
+3. Read `NEXT.md` and the first two or three entries of `JOURNAL.md` in the memory folder. Read the other files only if you need to change them.
 
-## Passo 1 — Raccogliere
+Write everything in the memory's language (`language` in `config.yml`, also shown by `pullmino status`), even if the user talks to you in another one.
 
-Metti insieme tre fonti, in quest'ordine di affidabilità:
+## Step 1 — Gather
 
-1. **La sessione in corso**: cosa ha chiesto l'utente, cosa è stato fatto, cosa è stato deciso e perché, cosa è stato provato e scartato, cosa non ha funzionato. Provenienza `sessione`.
-2. **I commit da coprire e il lavoro non committato**, dal contesto.
-3. **Commit che non vengono da questa sessione** (fatti prima, o altrove): riassumili in una voce di diario separata con provenienza `ricostruito`. Non attribuire loro motivazioni che non conosci.
-   - Il contesto li elenca sotto "Fatti fuori da questa sessione", con il testo completo dei messaggi di commit. Se dice che l'inizio della sessione non è noto, distinguili tu: sono tuoi solo i commit che hai fatto in questa conversazione.
-   - Se il contesto elenca "Sessioni chiuse senza wrap", il perché di quei commit può stare nelle trascrizioni: `pullmino sessions` le elenca, `pullmino sessions show <file>` stampa ciò che ha scritto l'utente. Ciò che l'utente ha scritto lì vale come provenienza `utente`; il resto resta `ricostruito`.
+Put together three sources, in this order of reliability:
 
-Se non c'è niente da registrare (nessun commit da coprire, nessuna modifica, nessuna decisione presa in sessione) dillo in una riga e fermati: non scrivere voci vuote.
+1. **The current session**: what the user asked for, what was done, what was decided and why, what was tried and rejected, what did not work. Provenance `sessione`.
+2. **The commits to cover and the uncommitted work**, from the context.
+3. **Commits that do not come from this session** (made earlier, or elsewhere): sum them up in a separate journal entry with provenance `ricostruito`. Do not attribute reasons to them that you do not know.
+   - The context lists them under "Made outside this session", with the full text of the commit messages. If it says that the start of the session is not known, tell them apart yourself: only the commits you made in this conversation are yours.
+   - If the context lists "Sessions closed without a wrap", the why of those commits may be in the transcripts: `pullmino sessions` lists them, `pullmino sessions show <file>` prints what the user wrote. What the user wrote there counts as provenance `utente`; the rest stays `ricostruito`.
 
-Se in questa conversazione hai già fatto un wrap, raccogli solo ciò che è successo **dopo**: il resto è già nella memoria.
+If there is nothing to record (no commits to cover, no changes, no decisions taken in the session) say so in one line and stop: do not write empty entries.
 
-## Passo 2 — Tre domande
+If you already did a wrap in this conversation, gather only what happened **after** it: the rest is already in the memory.
 
-Chiedi all'utente, in un solo messaggio breve:
+## Step 2 — Three questions
 
-1. **Dove sei arrivato?**
-2. **Cosa manca?**
-3. **Cosa non funziona?**
+Ask the user, in a single short message:
 
-Per ogni domanda proponi tu la risposta che ricavi dalla sessione, così l'utente deve solo confermare o correggere. Può scrivere "ok" o "salta": in quel caso usa le tue proposte. Se l'utente ha già detto queste cose durante la sessione, non richiederle: riassumile e chiedi solo conferma.
+1. **Where did you get to?**
+2. **What is missing?**
+3. **What is broken?**
 
-## Passo 3 — Preparare le operazioni
+For each question suggest the answer you draw from the session, so the user only has to confirm or correct. They can write "ok" or "skip": in that case use your suggestions. If the user already said these things during the session, do not ask again: sum them up and ask only for confirmation.
 
-Scrivi le operazioni in un file YAML fuori dal repo (es. `/tmp/pullmino-ops.yml`), con la sintassi descritta in `FORMAT.md`:
+## Step 3 — Prepare the operations
 
-- **Diario** — `journal-add`: una voce per questa sessione, 2–6 punti su cosa è stato fatto *e perché*, con i file principali.
-  - **Commit fatti fuori sessione**: una seconda `journal-add` con `source: ricostruito` e la `date` dell'ultimo di quei commit. Mettila **prima** nel file delle operazioni: ogni `journal-add` finisce in cima, quindi la voce di questa sessione va per ultima.
-  - **Secondo wrap nella stessa sessione**: se in questa conversazione hai già scritto la voce (con un wrap precedente o con il bootstrap), usa `journal-update` con `append`, e `title` se il titolo non descrive più la sessione.
-  - Una voce di un'altra sessione non si tocca mai, nemmeno se è di oggi: in quel caso `journal-add`.
-- **`NEXT.md`** — `replace` delle sezioni che cambiano: aggiorna "dove sono rimasto"; togli ciò che è stato fatto; aggiungi ciò che è emerso; la prossima cosa concreta va per prima. Deve restare corto: è la pagina che si legge al rientro.
-- **`DECISIONS.md`** — `add`: se in sessione è stata presa una scelta che fra sei mesi qualcuno si chiederà "perché è così?" (una libreria, uno schema dati, un'architettura, una rinuncia). **Mostra la voce all'utente e includila solo dopo conferma.** Non registrare come decisioni i dettagli di implementazione.
-  - Parti da ciò che è stato detto in sessione, poi guarda "Possibili decisioni da registrare" nel contesto: dipendenze aggiunte o tolte, schema dei dati, deploy, cartelle nate o sparite, commit che parlano di una sostituzione. Sono indizi: per ognuno chiediti se dietro c'è una scelta, e se non sai il perché chiedilo all'utente invece di inventarlo.
-  - Una decisione che ne supera un'altra non la cancella: `replace` della vecchia aggiungendo `**Stato:** sostituita da D-00X`.
-- **Compattazione del diario** — solo se il contesto ha la sezione "Diario da compattare": proponi all'utente i mesi indicati e, dopo un sì, una `journal-compact` per mese. Il riassunto tiene i fatti e i perché che servono ancora, in 3–6 punti, e non aggiunge nulla che le voci originali non dicano.
-- **`ARCHITECTURE.md`, `OVERVIEW.md`** — `replace` della singola sezione, solo se la sessione ha cambiato davvero moduli, flussi, stack, comandi di avvio o deploy.
-- **`HOTSPOTS.md`** — `add` per le zone fragili nuove (hack introdotti, workaround, cose "funziona ma non so perché"); `delete` per quelle risolte, dopo conferma.
+Write the operations in a YAML file outside the repo (e.g. `/tmp/pullmino-ops.yml`), with the syntax described in `FORMAT.md`:
 
-Controlla anche, dal contesto:
+- **Journal** — `journal-add`: one entry for this session, 2–6 points on what was done *and why*, with the main files.
+  - **Commits made outside the session**: a second `journal-add` with `source: ricostruito` and the `date` of the last of those commits. Put it **first** in the operations file: every `journal-add` goes to the top, so this session's entry goes last.
+  - **Second wrap in the same session**: if in this conversation you already wrote the entry (with an earlier wrap or with the bootstrap), use `journal-update` with `append`, and `title` if the title no longer describes the session.
+  - An entry from another session is never touched, even if it is from today: in that case `journal-add`.
+- **`NEXT.md`** — `replace` the sections that change: update "where I left off"; remove what was done; add what came up; the next concrete thing goes first. It must stay short: it is the page read when coming back.
+- **`DECISIONS.md`** — `add`: if a choice was made in the session that six months from now someone will ask "why is it like this?" about (a library, a data schema, an architecture, something given up). **Show the entry to the user and include it only after confirmation.** Do not record implementation details as decisions.
+  - Start from what was said in the session, then look at "Possible decisions to record" in the context: dependencies added or removed, data schema, deploy, folders created or removed, commits that talk about a replacement. They are clues: for each one ask yourself whether there is a choice behind it, and if you do not know the why ask the user instead of making it up.
+  - A decision that supersedes another one does not delete it: `replace` the old one adding the "superseded by D-00X" status line described in `FORMAT.md`.
+- **Journal compaction** — only if the context has the "Journal to compact" section: suggest the listed months to the user and, after a yes, one `journal-compact` per month. The summary keeps the facts and the whys that are still needed, in 3–6 points, and adds nothing the original entries do not say.
+- **`ARCHITECTURE.md`, `OVERVIEW.md`** — `replace` of the single section, only if the session really changed modules, flows, stack, start commands or deploy.
+- **`HOTSPOTS.md`** — `add` for new fragile areas (hacks introduced, workarounds, "it works but I don't know why"); `delete` for those resolved, after confirmation.
 
-- **File citati che non esistono più**: se in questa sessione un file è stato spostato o cancellato, correggi la sezione che lo cita.
-- **File citati ma non versionati**: se ora sono committati non c'è nulla da fare; altrimenti il testo deve dire che non lo sono.
+Also check, from the context:
 
-## Passo 4 — Applicare
+- **Referenced files that no longer exist**: if in this session a file was moved or deleted, fix the section that references it.
+- **Referenced but unversioned files**: if they are now committed there is nothing to do; otherwise the text must say they are not.
 
-1. Prova: `pullmino apply /tmp/pullmino-ops.yml --dry-run`. Leggi il diff e le operazioni scartate.
-2. **Sezioni protette**: se un'operazione è scartata perché la sezione è stata modificata a mano o è marcata manuale, mostra all'utente cosa vorresti cambiare. Solo dopo un sì, aggiungi `--force <id>`; altrimenti togli l'operazione.
-3. Applica: `pullmino apply /tmp/pullmino-ops.yml --commit "wrap: <titolo della voce di diario>"`, con gli eventuali `--force` e `--allow-delete` confermati.
-   - In modalità `public` il comando fa un solo commit con i soli file della memoria. In modalità `private` non committa nulla.
-   - Se il comando rifiuta il commit perché l'autore git non è configurato, riferiscilo all'utente con le istruzioni che il comando stampa.
-4. Verifica che l'output dica "Commit ancora da coprire: 0" e che non ci siano avvisi rimasti. Non fare push.
-5. Chiudi con un riepilogo di 3–5 righe: cosa hai registrato, la prossima cosa da fare secondo `NEXT.md`, ed eventuali cose che l'utente dovrebbe sistemare (lavoro non committato, decisioni non confermate, segreti oscurati).
+## Step 4 — Apply
 
-## Modalità non interattiva (`--auto`)
+1. Try it: `pullmino apply /tmp/pullmino-ops.yml --dry-run`. Read the diff and the rejected operations.
+2. **Protected sections**: if an operation is rejected because the section was edited by hand or is marked manual, show the user what you would like to change. Only after a yes, add `--force <id>`; otherwise drop the operation.
+3. Apply: `pullmino apply /tmp/pullmino-ops.yml --commit "wrap: <title of the journal entry>"`, with any confirmed `--force` and `--allow-delete`.
+   - In `public` mode the command makes a single commit with only the memory files. In `private` mode it commits nothing.
+   - If the command refuses the commit because the git author is not configured, pass it on to the user with the instructions the command prints.
+4. Check that the output says "Commits still to cover: 0" and that no warnings are left. Do not push.
+5. Close with a 3–5 line summary: what you recorded, the next thing to do according to `NEXT.md`, and anything the user should sort out (uncommitted work, unconfirmed decisions, redacted secrets).
 
-Se l'argomento inizia con `--auto`, stai girando senza utente: ti ha lanciato `pullmino wrap --auto` per recuperare commit rimasti fuori dalla memoria. L'argomento che segue `--auto` è il percorso in cui scrivere il file delle operazioni. In questa modalità:
+## Non-interactive mode (`--auto`)
 
-- **Non fare domande** e non aspettare conferme: nessuno risponde.
-- Non c'è una sessione da ricordare. Scrivi **una sola voce di diario** con `source: ricostruito`, a partire dai commit da coprire e dai loro messaggi. Il perché scritto nel messaggio di un commit (il contesto lo riporta sotto il titolo, con `>`) va riportato, indicando che viene dal messaggio. Dove non è scritto, scrivi "motivo non noto".
-- Aggiorna `NEXT.md` solo per togliere ciò che i commit mostrano fatto. Non riscrivere "dove sono rimasto" a intuito.
-- **Niente che richieda una conferma**: nessuna voce in `DECISIONS.md`, nessuna `delete`, nessuna `journal-compact`, nessun `--force`. Se un'operazione viene scartata perché la sezione è protetta, toglila.
-- Le possibili decisioni che vedi nel contesto elencale nell'ultimo punto della voce di diario ("Da confermare: …"), così il prossimo wrap interattivo le può proporre.
-- Correggi i file citati che non esistono più, se i commit mostrano dove sono finiti.
-- Applica con `pullmino apply <file> --commit "wrap automatico: <titolo>"` e chiudi con il riepilogo, indicando che la voce è una ricostruzione.
+If the argument starts with `--auto`, you are running without a user: `pullmino wrap --auto` launched you to catch up commits left out of the memory. The argument after `--auto` is the path to write the operations file to. In this mode:
+
+- **Ask no questions** and wait for no confirmation: nobody will answer.
+- There is no session to remember. Write **a single journal entry** with `source: ricostruito`, from the commits to cover and their messages. The why written in a commit message (the context shows it under the title, with `>`) is reported, saying that it comes from the message. Where it is not written, write "reason unknown" (in the memory's language).
+- Update `NEXT.md` only to remove what the commits show as done. Do not rewrite "where I left off" by guesswork.
+- **Nothing that needs a confirmation**: no entries in `DECISIONS.md`, no `delete`, no `journal-compact`, no `--force`. If an operation is rejected because the section is protected, drop it.
+- List the possible decisions you see in the context in the last point of the journal entry ("To confirm: …"), so that the next interactive wrap can suggest them.
+- Fix referenced files that no longer exist, if the commits show where they went.
+- Apply with `pullmino apply <file> --commit "automatic wrap: <title>"` and close with the summary, saying that the entry is a reconstruction.

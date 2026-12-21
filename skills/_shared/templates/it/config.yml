@@ -1,5 +1,5 @@
 id: {{ID}}
-name: {{NOME}}
+name: {{NAME}}
 description: {{DESCRIZIONE IN UNA RIGA}}
 language: it
 deploy: {{dove gira: vps, vercel, raspberry, locale… testo libero}}

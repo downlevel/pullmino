@@ -1,12 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { serializeProjectConfig, type Mode, type ProjectConfig } from '../core/config.js';
+import { readGlobalConfig, serializeProjectConfig, type Mode, type ProjectConfig } from '../core/config.js';
 import { PullminoError } from '../core/errors.js';
 import { packageRoot, vaultDir, writeFileAtomic } from '../core/paths.js';
 import { locateMemory, MEMORY_FILES, resolveRoot, type Target } from '../core/project.js';
 import { registerProject } from '../core/registry.js';
 import { git } from '../git/git.js';
+import { CLAUDE_MD_HEADINGS, memoryLanguage, memoryText } from '../memory/lang.js';
 import { stampMissing } from '../memory/ops.js';
 
 export interface InitOptions extends Target {
@@ -15,9 +16,9 @@ export interface InitOptions extends Target {
   language?: string;
   deploy?: string;
   mode?: Mode;
-  /** Scrive anche i sei file dai modelli, da compilare a mano. */
+  /** Also writes the six files from the templates, to be filled in by hand. */
   templates?: boolean;
-  /** Aggiunge la sezione PullMino al CLAUDE.md (l'opzione vale come conferma). */
+  /** Adds the PullMino section to CLAUDE.md (the option counts as confirmation). */
   claudeMd?: boolean;
 }
 
@@ -26,10 +27,10 @@ export interface InitResult {
   memory_dir: string;
   config: ProjectConfig;
   files_written: string[];
-  claude_md: 'aggiunta' | 'già presente' | 'non richiesta';
+  claude_md: 'added' | 'already there' | 'not requested';
 }
 
-/** Valori proposti, ricavati dal repo. */
+/** Suggested values, worked out from the repo. */
 export function detectDefaults(root: string): { name: string; description?: string; deploy: string } {
   let name = path.basename(root);
   let description: string | undefined;
@@ -38,7 +39,7 @@ export function detectDefaults(root: string): { name: string; description?: stri
     if (pkg.name) name = pkg.name.replace(/^@[^/]+\//, '');
     if (pkg.description) description = pkg.description;
   } catch {
-    /* nessun package.json */
+    /* no package.json */
   }
   let deploy = 'other';
   if (fs.existsSync(path.join(root, 'vercel.json')) || fs.existsSync(path.join(root, '.vercel'))) deploy = 'vercel';
@@ -46,40 +47,36 @@ export function detectDefaults(root: string): { name: string; description?: stri
   return { name, ...(description ? { description } : {}), deploy };
 }
 
-export const CLAUDE_MD_HEADING = '## Memoria del progetto (PullMino)';
-
-export function claudeMdSection(mode: Mode): string {
-  const first =
-    mode === 'public'
-      ? 'Prima di lavorare leggi la memoria del progetto: `.pullmino/OVERVIEW.md`, `.pullmino/ARCHITECTURE.md` e `.pullmino/NEXT.md`.'
-      : 'Prima di lavorare esegui `/pullmino-tour --short`.';
-  return `${CLAUDE_MD_HEADING}\n\n${first}\nNon modificare i file di memoria durante il lavoro. A fine sessione, se hai fatto modifiche al progetto, esegui \`/pullmino-wrap\`.\n`;
+/** The CLAUDE.md section, in the memory's language. */
+export function claudeMdSection(mode: Mode, language?: string): string {
+  const t = memoryText(language).claudeMd;
+  return `${t.heading}\n\n${mode === 'public' ? t.readPublic : t.readPrivate}\n${t.rules}\n`;
 }
 
-export function addClaudeMdSection(root: string, mode: Mode): 'aggiunta' | 'già presente' {
+export function addClaudeMdSection(root: string, mode: Mode, language?: string): 'added' | 'already there' {
   const file = path.join(root, 'CLAUDE.md');
   const current = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
-  if (current.includes(CLAUDE_MD_HEADING)) return 'già presente';
+  if (CLAUDE_MD_HEADINGS.some((h) => current.includes(h))) return 'already there';
   const sep = current === '' ? '' : current.endsWith('\n\n') ? '' : current.endsWith('\n') ? '\n' : '\n\n';
-  writeFileAtomic(file, current + sep + claudeMdSection(mode));
-  return 'aggiunta';
+  writeFileAtomic(file, current + sep + claudeMdSection(mode, language));
+  return 'added';
 }
 
 export function runInit(options: InitOptions = {}): InitResult {
   const root = resolveRoot(options);
-  if (locateMemory(root)) throw new PullminoError(`questo repo ha già una memoria PullMino. Usa \`pullmino status\`.`);
+  if (locateMemory(root)) throw new PullminoError('this repo already has a PullMino memory. Use `pullmino status`.');
   const defaults = detectDefaults(root);
   const mode = options.mode ?? 'public';
   const config: ProjectConfig = {
     id: crypto.randomBytes(3).toString('hex'),
     name: options.name ?? defaults.name,
     ...(options.description ?? defaults.description ? { description: options.description ?? defaults.description } : {}),
-    language: options.language ?? 'it',
+    language: options.language ?? readGlobalConfig().language,
     deploy: options.deploy ?? defaults.deploy,
     memory: { mode },
     ignore: [],
   };
-  // Il registro rifiuta i nomi duplicati: va fatto prima di scrivere qualunque file.
+  // The registry rejects duplicate names: this must happen before writing any file.
   registerProject({ id: config.id, name: config.name, path: root, mode, remote: git(['remote', 'get-url', 'origin'], root) });
 
   const dir = mode === 'public' ? path.join(root, '.pullmino') : vaultDir(config.id);
@@ -88,14 +85,14 @@ export function runInit(options: InitOptions = {}): InitResult {
   written.push('config.yml');
 
   if (options.templates) {
-    const templates = path.join(packageRoot(), 'skills', '_shared', 'templates');
+    const templates = path.join(packageRoot(), 'skills', '_shared', 'templates', memoryLanguage(config.language));
     for (const name of MEMORY_FILES) {
-      const text = fs.readFileSync(path.join(templates, name), 'utf8').replaceAll('{{NOME}}', config.name);
+      const text = fs.readFileSync(path.join(templates, name), 'utf8').replaceAll('{{NAME}}', config.name);
       writeFileAtomic(path.join(dir, name), stampMissing(text).text);
       written.push(name);
     }
   }
 
-  const claude = options.claudeMd ? addClaudeMdSection(root, mode) : 'non richiesta';
+  const claude = options.claudeMd ? addClaudeMdSection(root, mode, config.language) : 'not requested';
   return { root, memory_dir: dir, config, files_written: written, claude_md: claude };
 }

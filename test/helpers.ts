@@ -5,9 +5,9 @@ import path from 'node:path';
 import { afterEach, beforeEach } from 'vitest';
 
 export interface Sandbox {
-  /** Cartella radice temporanea. */
+  /** Temporary root folder. */
   dir: string;
-  /** Repo git di prova. */
+  /** Test git repo. */
   repo: string;
   home: string;
 }
@@ -34,13 +34,13 @@ export function makeRepo(dir: string, name = 'repo'): string {
   const repo = path.join(dir, name);
   fs.mkdirSync(repo, { recursive: true });
   sh(repo, 'init', '-q', '-b', 'main');
-  sh(repo, 'config', 'user.name', 'Prova');
-  sh(repo, 'config', 'user.email', 'prova@example.com');
+  sh(repo, 'config', 'user.name', 'Tester');
+  sh(repo, 'config', 'user.email', 'tester@example.com');
   sh(repo, 'config', 'commit.gpgsign', 'false');
   return fs.realpathSync(repo);
 }
 
-/** Un repo temporaneo e una cartella ~/.pullmino isolata per ogni test. */
+/** A temporary repo and an isolated ~/.pullmino folder for each test. */
 export function useSandbox(): Sandbox {
   const box = {} as Sandbox;
   beforeEach(() => {
@@ -60,19 +60,32 @@ export function useSandbox(): Sandbox {
 
 export const TODAY = '2026-11-14';
 
-/** Memoria minima in modalità public, con l'ultima voce del diario che copre `head`. */
-export function seedMemory(repo: string, head: string, extra: Record<string, string> = {}): void {
-  const files: Record<string, string> = {
-    'config.yml': 'id: 154159\nname: prova\nlanguage: it\ndeploy: vps\nmemory:\n  mode: public\n',
-    'OVERVIEW.md': '# prova – Panoramica\n\n## In breve\n<!-- pm:id=in-breve -->\nUn progetto di prova.\n\n## Come si avvia\n<!-- pm:id=avvio -->\n`npm start`\n',
-    'ARCHITECTURE.md': '# prova – Architettura\n\n## Mappa\n<!-- pm:id=mappa -->\nTutto sta in `src/a.js`.\n\n## Da leggere per primi\n<!-- pm:id=da-leggere -->\n- `src/a.js`: il cuore.\n',
-    'DECISIONS.md': '# prova – Decisioni\n\n## D-001 · Prima scelta\n<!-- pm:id=d-001 source=utente date=2026-11-01 -->\n**Contesto:** x\n**Scelta:** y\n',
-    'JOURNAL.md': `# prova – Diario\n\nDalla voce più recente alla più vecchia.\n\n## 2026-11-10 · Avvio\n<!-- pm:entry head=${head} source=sessione -->\n- Creato \`src/a.js\`.\n`,
-    'NEXT.md': '# prova – Prossimi passi\n\n## Dove sono rimasto\n<!-- pm:id=punto -->\nAll\'inizio.\n\n## Da fare\n<!-- pm:id=da-fare -->\n- [ ] Tutto.\n',
-    'HOTSPOTS.md': '# prova – Zone fragili\n\n## Il cuore\n<!-- pm:id=cuore -->\n**Dove:** `src/a.js`\n**Problema:** fragile.\n**Attenzione a:** non romperlo.\n',
-    ...extra,
-  };
+/** A minimal memory in each language, with the same ids and the same structure. */
+const SEED = {
+  en: (head: string): Record<string, string> => ({
+    'config.yml': 'id: 154159\nname: demo\nlanguage: en\ndeploy: vps\nmemory:\n  mode: public\n',
+    'OVERVIEW.md': '# demo – Overview\n\n## In short\n<!-- pm:id=in-breve -->\nA demo project.\n\n## How to start it\n<!-- pm:id=avvio -->\n`npm start`\n',
+    'ARCHITECTURE.md': '# demo – Architecture\n\n## Map\n<!-- pm:id=mappa -->\nEverything is in `src/a.js`.\n\n## Read these first\n<!-- pm:id=da-leggere -->\n- `src/a.js`: the core.\n',
+    'DECISIONS.md': '# demo – Decisions\n\n## D-001 · First choice\n<!-- pm:id=d-001 source=utente date=2026-11-01 -->\n**Context:** x\n**Choice:** y\n',
+    'JOURNAL.md': `# demo – Journal\n\nNewest entry first.\n\n## 2026-11-10 · Kick-off\n<!-- pm:entry head=${head} source=sessione -->\n- Created \`src/a.js\`.\n`,
+    'NEXT.md': '# demo – Next steps\n\n## Where I left off\n<!-- pm:id=punto -->\nAt the start.\n\n## To do\n<!-- pm:id=da-fare -->\n- [ ] Everything.\n',
+    'HOTSPOTS.md': '# demo – Fragile areas\n\n## The core\n<!-- pm:id=core -->\n**Where:** `src/a.js`\n**Problem:** fragile.\n**Watch out for:** do not break it.\n',
+  }),
+  it: (head: string): Record<string, string> => ({
+    'config.yml': 'id: 154159\nname: demo\nlanguage: it\ndeploy: vps\nmemory:\n  mode: public\n',
+    'OVERVIEW.md': '# demo – Panoramica\n\n## In breve\n<!-- pm:id=in-breve -->\nUn progetto di prova.\n\n## Come si avvia\n<!-- pm:id=avvio -->\n`npm start`\n',
+    'ARCHITECTURE.md': '# demo – Architettura\n\n## Mappa\n<!-- pm:id=mappa -->\nTutto sta in `src/a.js`.\n\n## Da leggere per primi\n<!-- pm:id=da-leggere -->\n- `src/a.js`: il cuore.\n',
+    'DECISIONS.md': '# demo – Decisioni\n\n## D-001 · Prima scelta\n<!-- pm:id=d-001 source=utente date=2026-11-01 -->\n**Contesto:** x\n**Scelta:** y\n',
+    'JOURNAL.md': `# demo – Diario\n\nDalla voce più recente alla più vecchia.\n\n## 2026-11-10 · Avvio\n<!-- pm:entry head=${head} source=sessione -->\n- Creato \`src/a.js\`.\n`,
+    'NEXT.md': "# demo – Prossimi passi\n\n## Dove sono rimasto\n<!-- pm:id=punto -->\nAll'inizio.\n\n## Da fare\n<!-- pm:id=da-fare -->\n- [ ] Tutto.\n",
+    'HOTSPOTS.md': '# demo – Zone fragili\n\n## Il cuore\n<!-- pm:id=core -->\n**Dove:** `src/a.js`\n**Problema:** fragile.\n**Attenzione a:** non romperlo.\n',
+  }),
+};
+
+/** A minimal public-mode memory, with the newest journal entry covering `head`. Italian with `language: 'it'`. */
+export function seedMemory(repo: string, head: string, extra: Record<string, string> = {}, language: 'en' | 'it' = 'en'): void {
+  const files: Record<string, string> = { ...SEED[language](head), ...extra };
   for (const [name, content] of Object.entries(files)) write(repo, `.pullmino/${name}`, content);
   sh(repo, 'add', '.pullmino');
-  sh(repo, 'commit', '-q', '-m', '[pullmino] bootstrap della memoria', '--', '.pullmino');
+  sh(repo, 'commit', '-q', '-m', '[pullmino] memory bootstrap', '--', '.pullmino');
 }

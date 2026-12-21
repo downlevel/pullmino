@@ -1,4 +1,4 @@
-# {{NOME}} – Prossimi passi
+# {{NAME}} – Prossimi passi
 
 ## Dove sono rimasto
 <!-- pm:id=punto -->

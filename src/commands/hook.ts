@@ -13,10 +13,10 @@ interface HookInput {
 }
 
 /**
- * Eseguito dagli hook di Claude Code, che passano un JSON sullo standard input.
- * Restituisce il testo da stampare: per `session-start` Claude Code lo aggiunge al contesto dell'agente.
- * Non deve mai disturbare la sessione: qualunque problema (cartella senza repo, senza memoria, JSON
- * malformato) finisce in un'uscita silenziosa.
+ * Run by the Claude Code hooks, which pass a JSON on standard input.
+ * Returns the text to print: for `session-start` Claude Code adds it to the agent's context.
+ * It must never disturb the session: any problem (folder without a repo, without a memory, malformed
+ * JSON) ends in a silent exit.
  */
 export function runHook(event: HookEvent, rawInput: string, now = new Date()): string {
   let input: HookInput;
@@ -42,10 +42,10 @@ export function runHook(event: HookEvent, rawInput: string, now = new Date()): s
     const lines: string[] = [];
     if (status.unwrapped_sessions.length) {
       const n = status.unwrapped_sessions.length;
-      lines.push(`${n === 1 ? 'Una sessione precedente è stata chiusa' : `${n} sessioni precedenti sono state chiuse`} senza /pullmino-wrap.`);
+      lines.push(`${n === 1 ? 'A previous session was' : `${n} previous sessions were`} closed without /pullmino-wrap.`);
     }
     if (status.pending_commits.length) {
-      lines.push(`La memoria PullMino di questo progetto non registra ancora ${status.pending_commits.length} commit: /pullmino-wrap li recupera.`);
+      lines.push(`This project's PullMino memory does not record ${status.pending_commits.length} ${status.pending_commits.length === 1 ? 'commit' : 'commits'} yet: /pullmino-wrap catches them up.`);
     }
     return lines.length ? `PullMino: ${lines.join(' ')}\n` : '';
   } catch {
@@ -66,13 +66,13 @@ interface HookGroup {
 const isOurs = (group: HookGroup) => (group.hooks ?? []).some((h) => (h.command ?? '').startsWith('pullmino hook '));
 
 /**
- * Aggiunge (o toglie) gli hook di PullMino in un file di impostazioni di Claude Code.
- * Il resto del file non viene toccato; ripetere il comando non crea duplicati.
+ * Adds (or removes) the PullMino hooks in a Claude Code settings file.
+ * The rest of the file is not touched; running the command again creates no duplicates.
  */
 export function installHooks(settingsFile: string, options: { remove?: boolean } = {}): { file: string; changed: boolean; events: string[] } {
   let settings: Record<string, unknown> = {};
   if (fs.existsSync(settingsFile)) {
-    // Un file di impostazioni non leggibile non va sovrascritto: meglio fermarsi.
+    // An unreadable settings file must not be overwritten: better to stop.
     settings = JSON.parse(fs.readFileSync(settingsFile, 'utf8')) as Record<string, unknown>;
   }
   const hooks = { ...((settings.hooks as Record<string, HookGroup[]> | undefined) ?? {}) };
@@ -87,7 +87,7 @@ export function installHooks(settingsFile: string, options: { remove?: boolean }
       else delete hooks[event];
       events.push(event);
     } else if (!present) {
-      // Gli hook di fine sessione hanno poco tempo a disposizione: il timeout esplicito lo allunga.
+      // Session-end hooks have little time: the explicit timeout extends it.
       hooks[event] = [...groups, { hooks: [{ type: 'command', command, timeout: 15 }] }];
       events.push(event);
     }

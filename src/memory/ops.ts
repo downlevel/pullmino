@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { MEMORY_FILES, type MemoryFile } from '../core/project.js';
 import { writeFileAtomic } from '../core/paths.js';
 import { redactSecrets } from '../safety/secrets.js';
+import { memoryText } from './lang.js';
 import {
   bodyHash,
   entryDate,
@@ -16,39 +17,41 @@ import {
   type Section,
 } from './sections.js';
 
+/** Provenance values. They are identifiers written in the memory: they stay in Italian whatever its language. */
 export const SOURCES = ['sessione', 'utente', 'documento', 'ricostruito'] as const;
 const file = z.enum(MEMORY_FILES);
-const id = z.string().regex(/^[a-z0-9][a-z0-9-]*$/, 'id: solo minuscole, cifre e trattini');
+const id = z.string().regex(/^[a-z0-9][a-z0-9-]*$/, 'id: lowercase letters, digits and hyphens only');
 const source = z.enum(SOURCES);
-const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'data nel formato AAAA-MM-GG');
+const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'date in the YYYY-MM-DD format');
 
-/** Le operazioni che una skill può chiedere. Tutto il resto viene rifiutato. */
+/** The operations a skill can ask for. Anything else is rejected. */
 export const opSchema = z.discriminatedUnion('op', [
   z.object({ op: z.literal('create'), file, content: z.string().min(1) }),
   z.object({ op: z.literal('replace'), file, id, content: z.string(), title: z.string().optional(), source: source.optional(), date: date.optional() }),
   z.object({ op: z.literal('add'), file, id, title: z.string().min(1), content: z.string(), source: source.optional(), date: date.optional(), after: id.optional() }),
   z.object({ op: z.literal('delete'), file, id }),
   z.object({ op: z.literal('journal-add'), title: z.string().min(1), content: z.string().min(1), source, date: date.optional() }),
-  z.object({ op: z.literal('journal-compact'), month: z.string().regex(/^\d{4}-\d{2}$/, 'mese nel formato AAAA-MM'), content: z.string().min(1), title: z.string().optional() }),
+  z.object({ op: z.literal('journal-compact'), month: z.string().regex(/^\d{4}-\d{2}$/, 'month in the YYYY-MM format'), content: z.string().min(1), title: z.string().optional() }),
   z.object({ op: z.literal('journal-update'), content: z.string().optional(), append: z.string().optional(), title: z.string().optional() }),
 ]);
 export type Op = z.infer<typeof opSchema>;
 
-/** Dalla meno alla più affidabile: una voce che ne riassume altre prende la meno affidabile. */
+/** From least to most reliable: an entry that sums up others takes the least reliable one. */
 const RELIABILITY: readonly string[] = ['ricostruito', 'documento', 'utente', 'sessione'];
-const MONTHS = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
-/** Giorni oltre i quali le voci del diario si possono riassumere per mese. */
+/** Days after which journal entries can be summed up by month. */
 export const COMPACT_AFTER_DAYS = 60;
 
 export interface ApplyContext {
   memoryDir: string;
-  /** Hash corto di HEAD adesso: finisce nelle voci del diario. */
+  /** Short hash of HEAD now: it goes into the journal entries. */
   head: string | null;
   today: string;
+  /** The memory's language, for the text PullMino writes on its own (the title of a compacted entry). */
+  language?: string;
 }
 
 export interface ApplyOptions {
-  /** Sezioni protette che l'utente ha accettato di sovrascrivere: "FILE.md#id", "id" oppure "journal". */
+  /** Protected sections the user agreed to overwrite: "FILE.md#id", "id" or "journal". */
   force?: string[];
   allowDelete?: boolean;
   dryRun?: boolean;
@@ -82,7 +85,7 @@ export function applyOps(ctx: ApplyContext, rawOps: unknown[], options: ApplyOpt
     let d = docs.get(name);
     if (!d) {
       const text = read(name);
-      if (text === null) throw new Reject(`${name} non esiste: va creato prima con l'operazione "create"`);
+      if (text === null) throw new Reject(`${name} does not exist: create it first with the "create" operation`);
       d = parseMemory(text);
       docs.set(name, d);
     }
@@ -93,8 +96,8 @@ export function applyOps(ctx: ApplyContext, rawOps: unknown[], options: ApplyOpt
     if (!why || force.has(key) || force.has(`${name}#${key}`)) return;
     throw new Reject(
       why === 'manual'
-        ? `la sezione "${key}" di ${name} è marcata come manuale: serve la conferma dell'utente`
-        : `la sezione "${key}" di ${name} è stata modificata a mano: serve la conferma dell'utente`,
+        ? `section "${key}" of ${name} is marked as manual: it needs the user's confirmation`
+        : `section "${key}" of ${name} was edited by hand: it needs the user's confirmation`,
     );
   };
   const clean = (index: number, text: string): string => {
@@ -108,17 +111,17 @@ export function applyOps(ctx: ApplyContext, rawOps: unknown[], options: ApplyOpt
     try {
       const parsed = opSchema.safeParse(raw);
       if (!parsed.success) {
-        throw new Reject(parsed.error.issues.map((i) => `${i.path.join('.') || 'operazione'}: ${i.message}`).join('; '));
+        throw new Reject(parsed.error.issues.map((i) => `${i.path.join('.') || 'operation'}: ${i.message}`).join('; '));
       }
       const op = parsed.data;
       switch (op.op) {
         case 'create': {
-          if (read(op.file) !== null || docs.has(op.file)) throw new Reject(`${op.file} esiste già: usa "replace" o "add"`);
+          if (read(op.file) !== null || docs.has(op.file)) throw new Reject(`${op.file} already exists: use "replace" or "add"`);
           const d = parseMemory(clean(index, op.content));
           const ids = new Set<string>();
           for (const s of d.sections) {
             if (s.kind === 'id') {
-              if (ids.has(s.attrs.id ?? '')) throw new Reject(`id duplicato in ${op.file}: ${s.attrs.id}`);
+              if (ids.has(s.attrs.id ?? '')) throw new Reject(`duplicate id in ${op.file}: ${s.attrs.id}`);
               ids.add(s.attrs.id ?? '');
             }
             stamp(s);
@@ -133,7 +136,7 @@ export function applyOps(ctx: ApplyContext, rawOps: unknown[], options: ApplyOpt
         }
         case 'replace': {
           const section = findById(doc(op.file), op.id);
-          if (!section) throw new Reject(`in ${op.file} non c'è una sezione con id "${op.id}"`);
+          if (!section) throw new Reject(`${op.file} has no section with id "${op.id}"`);
           guard(section, op.id, op.file);
           section.body = lines(clean(index, op.content));
           if (op.title) section.title = op.title;
@@ -145,7 +148,7 @@ export function applyOps(ctx: ApplyContext, rawOps: unknown[], options: ApplyOpt
         }
         case 'add': {
           const d = doc(op.file);
-          if (findById(d, op.id)) throw new Reject(`in ${op.file} esiste già una sezione con id "${op.id}"`);
+          if (findById(d, op.id)) throw new Reject(`${op.file} already has a section with id "${op.id}"`);
           const section: Section = {
             title: op.title,
             kind: 'id',
@@ -157,7 +160,7 @@ export function applyOps(ctx: ApplyContext, rawOps: unknown[], options: ApplyOpt
           let at = d.sections.length;
           if (op.after) {
             const i = d.sections.findIndex((s) => s.kind === 'id' && s.attrs.id === op.after);
-            if (i < 0) throw new Reject(`in ${op.file} non c'è una sezione con id "${op.after}" dopo cui inserire`);
+            if (i < 0) throw new Reject(`${op.file} has no section with id "${op.after}" to insert after`);
             at = i + 1;
           }
           d.sections.splice(at, 0, section);
@@ -165,10 +168,10 @@ export function applyOps(ctx: ApplyContext, rawOps: unknown[], options: ApplyOpt
           break;
         }
         case 'delete': {
-          if (!options.allowDelete) throw new Reject('le eliminazioni richiedono la conferma dell\'utente (--allow-delete)');
+          if (!options.allowDelete) throw new Reject("deletions need the user's confirmation (--allow-delete)");
           const d = doc(op.file);
           const section = findById(d, op.id);
-          if (!section) throw new Reject(`in ${op.file} non c'è una sezione con id "${op.id}"`);
+          if (!section) throw new Reject(`${op.file} has no section with id "${op.id}"`);
           guard(section, op.id, op.file);
           d.sections.splice(d.sections.indexOf(section), 1);
           result.applied.push({ index, op: op.op, file: op.file, id: op.id });
@@ -192,20 +195,20 @@ export function applyOps(ctx: ApplyContext, rawOps: unknown[], options: ApplyOpt
         case 'journal-compact': {
           const d = doc('JOURNAL.md');
           const entries = d.sections.filter((x) => x.kind === 'entry' && entryDate(x)?.startsWith(op.month));
-          if (entries.length < 2) throw new Reject(`il diario ha ${entries.length} voci di ${op.month}: non c'è niente da compattare`);
+          if (entries.length < 2) throw new Reject(`the journal has ${entries.length} ${entries.length === 1 ? 'entry' : 'entries'} from ${op.month}: nothing to compact`);
           const dates = entries.map((x) => entryDate(x) ?? '').sort();
           const newest = dates.at(-1) ?? '';
           const cutoff = new Date(new Date(ctx.today).getTime() - COMPACT_AFTER_DAYS * 86_400_000).toISOString().slice(0, 10);
           if (newest >= cutoff && !force.has('journal')) {
-            throw new Reject(`${op.month} ha voci più recenti di ${COMPACT_AFTER_DAYS} giorni: si compattano solo i mesi più vecchi`);
+            throw new Reject(`${op.month} has entries newer than ${COMPACT_AFTER_DAYS} days: only older months are compacted`);
           }
           for (const entry of entries) guard(entry, 'journal', 'JOURNAL.md');
-          // Il diario va dalla voce più recente alla più vecchia: la prima del mese è l'ultima in ordine di tempo.
+          // The journal goes from the newest entry to the oldest: the month's first entry is the latest in time.
           const latest = entries[0] as Section;
           const source = RELIABILITY.find((r) => entries.some((x) => (x.attrs.source ?? 'ricostruito') === r)) ?? 'ricostruito';
           const [year = '', month = '01'] = op.month.split('-');
           const section: Section = {
-            title: `${newest} · ${op.title ?? `Riassunto di ${MONTHS[Number(month) - 1]} ${year}`}`,
+            title: `${newest} · ${op.title ?? memoryText(ctx.language).compactTitle(Number(month), year)}`,
             kind: 'entry',
             attrs: { head: latest.attrs.head ?? 'none', source, compacted: String(entries.length) },
             body: lines(clean(index, op.content)),
@@ -220,13 +223,13 @@ export function applyOps(ctx: ApplyContext, rawOps: unknown[], options: ApplyOpt
         }
         case 'journal-update': {
           if (op.content === undefined && op.append === undefined && !op.title) {
-            throw new Reject('journal-update richiede almeno uno tra content, append e title');
+            throw new Reject('journal-update needs at least one of content, append and title');
           }
           const section = doc('JOURNAL.md').sections.find((s) => s.kind === 'entry');
-          if (!section) throw new Reject('il diario non ha ancora voci: usa "journal-add"');
-          // Si aggiorna solo la voce della sessione in corso: una voce di un altro giorno non si tocca.
+          if (!section) throw new Reject('the journal has no entries yet: use "journal-add"');
+          // Only the current session's entry is updated: an entry from another day is not touched.
           if (entryDate(section) !== ctx.today && !force.has('journal')) {
-            throw new Reject(`la voce più recente del diario è del ${entryDate(section) ?? '?'}, non di oggi: usa "journal-add"`);
+            throw new Reject(`the newest journal entry is from ${entryDate(section) ?? '?'}, not today: use "journal-add"`);
           }
           guard(section, 'journal', 'JOURNAL.md');
           if (op.content !== undefined) section.body = lines(clean(index, op.content));
@@ -258,7 +261,7 @@ export function applyOps(ctx: ApplyContext, rawOps: unknown[], options: ApplyOpt
   return result;
 }
 
-/** Scrive tutti i file oppure nessuno: se una scrittura fallisce, ripristina quelli già scritti. */
+/** Writes all the files or none: if a write fails, it restores those already written. */
 function writeAll(memoryDir: string, changes: ApplyResult['changes']): void {
   const done: ApplyResult['changes'] = [];
   try {
@@ -276,7 +279,7 @@ function writeAll(memoryDir: string, changes: ApplyResult['changes']): void {
   }
 }
 
-/** Aggiunge l'hash alle sezioni che non ce l'hanno (memorie create prima di M1). */
+/** Adds the hash to the sections that have none (memories created before M1). */
 export function stampMissing(text: string): { text: string; stamped: number } {
   const d = parseMemory(text);
   let stamped = 0;

@@ -1,4 +1,4 @@
-# {{NOME}} – Decisioni
+# {{NAME}} – Decisioni
 
 Registro delle scelte importanti. Le voci `ricostruito` sono ipotesi dedotte dal codice e dalla storia: vanno confermate. Le voci `documento` vengono da un documento del progetto, indicato nella voce.
 

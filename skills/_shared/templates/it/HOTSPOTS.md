@@ -1,4 +1,4 @@
-# {{NOME}} – Zone fragili
+# {{NAME}} – Zone fragili
 
 Punti dove fare attenzione prima di mettere mano al codice.
 

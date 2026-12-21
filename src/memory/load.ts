@@ -19,7 +19,7 @@ export function loadMemoryFiles(memoryDir: string): Map<MemoryFile, LoadedFile> 
   return files;
 }
 
-/** Righe massime indicative per file; per le decisioni il limite è per voce. */
+/** Rough maximum lines per file; for decisions the limit is per entry. */
 export const LINE_LIMITS: Record<MemoryFile, number> = {
   'OVERVIEW.md': 60,
   'ARCHITECTURE.md': 120,

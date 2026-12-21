@@ -1,20 +1,20 @@
 import crypto from 'node:crypto';
 
 /**
- * Un file di memoria è un preambolo (titolo e righe introduttive) seguito da sezioni `## …`.
- * Sotto il titolo di ogni sezione gestita c'è un'ancora:
- *   <!-- pm:id=auth hash=3fa9c1d2 -->                    sezione con id stabile
- *   <!-- pm:entry head=a1b2c3d source=sessione hash=… --> voce del diario
- * L'hash è quello del contenuto scritto da PullMino: se non corrisponde più,
- * la sezione è stata modificata a mano.
+ * A memory file is a preamble (title and introductory lines) followed by `## …` sections.
+ * Under the title of every managed section there is an anchor:
+ *   <!-- pm:id=auth hash=3fa9c1d2 -->                    section with a stable id
+ *   <!-- pm:entry head=a1b2c3d source=sessione hash=… --> journal entry
+ * The hash is the one of the content PullMino wrote: if it no longer matches,
+ * the section was edited by hand.
  */
 export interface Section {
   title: string;
   kind: 'id' | 'entry' | 'plain';
   attrs: Record<string, string>;
-  /** Righe dopo l'ancora (o dopo il titolo, se la sezione non ha ancora). */
+  /** Lines after the anchor (or after the title, if the section has no anchor). */
   body: string[];
-  /** Righe originali, finché la sezione non viene modificata: così il resto del file non cambia. */
+  /** Original lines, until the section is changed: this way the rest of the file does not change. */
   raw: string[] | null;
 }
 
@@ -83,7 +83,7 @@ function trimBlank(lines: string[]): string[] {
   return lines.slice(start, end);
 }
 
-/** Hash del contenuto di una sezione, insensibile a spazi finali e righe vuote ai bordi. */
+/** Hash of a section's content, insensitive to trailing spaces and blank lines at the edges. */
 export function bodyHash(body: string[]): string {
   const normalized = trimBlank(body.map((l) => l.replace(/\s+$/, ''))).join('\n');
   return crypto.createHash('sha256').update(normalized).digest('hex').slice(0, 8);
@@ -122,10 +122,10 @@ export function serializeMemory(doc: MemoryDoc): string {
 export const hasManualMarker = (section: Section) => section.body.some((l) => l.includes(MANUAL_MARKER));
 
 /**
- * Perché una sezione non va sovrascritta senza chiedere:
- * - 'manual': porta il marcatore esplicito;
- * - 'edited': il contenuto non corrisponde più all'hash scritto da PullMino.
- * Una sezione senza hash (memoria creata prima di M1) non è protetta.
+ * Why a section must not be overwritten without asking:
+ * - 'manual': it carries the explicit marker;
+ * - 'edited': its content no longer matches the hash PullMino wrote.
+ * A section without a hash (memory created before M1) is not protected.
  */
 export function protection(section: Section): 'manual' | 'edited' | null {
   if (hasManualMarker(section)) return 'manual';
@@ -133,7 +133,7 @@ export function protection(section: Section): 'manual' | 'edited' | null {
   return null;
 }
 
-/** Segna il contenuto attuale come scritto da PullMino. */
+/** Marks the current content as written by PullMino. */
 export function stamp(section: Section): void {
   if (section.kind === 'plain') return;
   section.attrs.hash = bodyHash(section.body);

@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import { PullminoError } from '../core/errors.js';
 
-/** Esegue git e restituisce l'output, oppure null se il comando fallisce. */
+/** Runs git and returns the output, or null if the command fails. */
 export function git(args: string[], cwd: string): string | null {
   try {
     return execFileSync('git', args, {
@@ -16,7 +16,7 @@ export function git(args: string[], cwd: string): string | null {
   }
 }
 
-/** Come `git`, ma un fallimento è un errore da mostrare all'utente. */
+/** Like `git`, but a failure is an error to show the user. */
 export function gitOrThrow(args: string[], cwd: string): string {
   try {
     return execFileSync('git', args, {
@@ -27,13 +27,13 @@ export function gitOrThrow(args: string[], cwd: string): string {
     }).trimEnd();
   } catch (e) {
     const err = e as { stderr?: string; message: string };
-    throw new PullminoError(`git ${args[0]} non riuscito: ${(err.stderr || err.message).trim()}`);
+    throw new PullminoError(`git ${args[0]} failed: ${(err.stderr || err.message).trim()}`);
   }
 }
 
 export function repoRootOf(dir: string): string {
   const root = git(['rev-parse', '--show-toplevel'], dir);
-  if (!root) throw new PullminoError(`${dir} non è dentro un repository git.`);
+  if (!root) throw new PullminoError(`${dir} is not inside a git repository.`);
   return fs.realpathSync(root);
 }
 
@@ -49,7 +49,7 @@ export interface Commit {
   subject: string;
 }
 
-/** Commit di un intervallo che toccano qualcosa fuori dalla memoria. */
+/** Commits in a range that touch something outside the memory. */
 export function commitsIn(root: string, rangeArgs: string[]): Commit[] {
   const out = git(
     ['log', '--format=%h%x09%cs%x09%an%x09%s', ...rangeArgs, '--', '.', ':(exclude).pullmino'],
@@ -65,7 +65,7 @@ export function commitsIn(root: string, rangeArgs: string[]): Commit[] {
     });
 }
 
-/** Nome e email dell'autore configurati per il repo (null se mancano). */
+/** Author name and email configured for the repo (null if missing). */
 export function gitIdentity(root: string): { name: string | null; email: string | null } {
   return {
     name: git(['config', 'user.name'], root) || null,

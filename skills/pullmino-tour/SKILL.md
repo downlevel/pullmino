@@ -1,52 +1,52 @@
 ---
 name: pullmino-tour
-description: Il giro di rientro su un progetto - legge la memoria PullMino e presenta un briefing breve su cos'è il progetto, com'è fatto, dove si era rimasti, cosa è cambiato dall'ultima visita e a cosa fare attenzione. Usala quando l'utente torna su un progetto dopo una pausa e dice "dove ero rimasto?", "rinfrescami la memoria su questo progetto", "fammi il punto", "cos'è questo progetto?", o dice /pullmino-tour (con `--short` per la versione breve).
+description: The re-entry tour of a project - reads the PullMino memory and gives a short briefing on what the project is, how it is built, where things were left, what changed since the last visit and what to watch out for. Use it when the user comes back to a project after a break and says "where was I?", "refresh my memory on this project", "give me the rundown", "what is this project?", "dove ero rimasto?", "fammi il punto", or types /pullmino-tour (with `--short` for the short version).
 ---
 
-# pullmino-tour — il giro di rientro
+# pullmino-tour — the re-entry tour
 
-L'utente torna su un progetto dopo giorni o mesi. In meno di cinque minuti di lettura deve sapere cos'è, com'è fatto, dove era rimasto e cosa fare adesso.
+The user comes back to a project after days or months. In less than five minutes of reading they must know what it is, how it is built, where they left off and what to do now.
 
-Questa skill **legge soltanto**: non modifica la memoria né il codice.
+This skill **only reads**: it changes neither the memory nor the code.
 
-Esiste anche il comando da terminale `pullmino tour`, che compone lo stesso briefing senza LLM. La skill aggiunge ciò che il comando non può fare: scegliere cosa conta e riassumere.
+There is also the terminal command `pullmino tour`, which builds the same briefing without an LLM. The skill adds what the command cannot do: choose what matters and summarize.
 
-## Prima di tutto
+## First of all
 
-1. Esegui `pullmino tour --json --no-record` dalla cartella del repo. Ti dà le parti del briefing già estratte dalla memoria (`parts`), lo stato (`state`) e i dettagli (`status`).
-   - Se la memoria non esiste, dillo e proponi `/pullmino-bootstrap`. Fermati.
-2. Se una parte è troncata o ti serve altro (per esempio una decisione che spiega l'architettura), leggi il file nella cartella della memoria indicata in `status.dir`.
+1. Run `pullmino tour --json --no-record` from the repo folder. It gives you the parts of the briefing already extracted from the memory (`parts`), the state (`state`) and the details (`status`).
+   - If the memory does not exist, say so and suggest `/pullmino-bootstrap`. Stop.
+2. If a part is truncated or you need more (for example a decision that explains the architecture), read the file in the memory folder given in `status.dir`.
 
-Il briefing si compone **dalla memoria**. Non rileggere il codice per riscriverla: se la memoria è sbagliata o vecchia, il tour deve farlo notare, non nasconderlo.
+The briefing is built **from the memory**. Do not reread the code to rewrite it: if the memory is wrong or old, the tour must point it out, not hide it.
 
-## Il briefing
+## The briefing
 
-Scrivilo nella lingua della memoria, in questo ordine. Deve stare in una o due schermate: scegli cosa conta, non ricopiare i file.
+Write it in the memory's language (`status.language`), in this order. It must fit in one or two screens: choose what matters, do not copy the files.
 
-1. **In breve** — cos'è il progetto, a cosa serve, in che stato è, come si avvia (i comandi esatti). Massimo 5 righe.
-2. **Come è fatto** — la mappa essenziale: le parti principali e come si parlano. 5–8 righe o un piccolo schema.
-3. **Dove eri rimasto** — il punto in cui eri, la prossima cosa da fare, cosa non funziona, e le ultime una o due sessioni dal diario, con la data.
-4. **Cosa è cambiato dall'ultima visita** — i commit arrivati dall'ultimo tour, riassunti per tema (non elencati uno a uno). Se è il primo tour, dillo e salta il confronto.
-5. **Attenzione a** — le 2–4 zone fragili più rilevanti per ciò che c'è da fare adesso, con il file.
-6. **Da leggere per primi** — 3–5 file, ognuno con il motivo.
+1. **In short** — what the project is, what it is for, what state it is in, how to start it (the exact commands). At most 5 lines.
+2. **How it is built** — the essential map: the main parts and how they talk to each other. 5–8 lines or a small diagram.
+3. **Where you left off** — where you were, the next thing to do, what is broken, and the last one or two sessions from the journal, with their date.
+4. **What changed since the last visit** — the commits that arrived since the last tour, summarized by theme (not listed one by one). If it is the first tour, say so and skip the comparison.
+5. **Watch out for** — the 2–4 fragile areas most relevant to what needs doing now, with the file.
+6. **Read these first** — 3–5 files, each with the reason.
 
-Con l'argomento `--short` scrivi solo i punti 1 e 3.
+With the `--short` argument write only points 1 and 3.
 
-## Onestà sullo stato della memoria
+## Honesty about the state of the memory
 
-Subito dopo il briefing, in una sezione **Stato della memoria**, segnala solo ciò che c'è da segnalare:
+Right after the briefing, in a **State of the memory** section, report only what there is to report:
 
-- **Commit non coperti**: quanti sono e di quando, di cosa trattano secondo i messaggi di commit, e che il briefing non li include. Suggerisci `/pullmino-wrap` per recuperarli.
-- **Sessioni chiuse senza wrap** (`status.unwrapped_sessions`): quante e di quando. Di quel lavoro la memoria non conosce il perché.
-- **Lavoro non committato** nel repo.
-- **File citati che non esistono più**: sono il segnale che quella parte della memoria è invecchiata.
-- **File citati ma non versionati**: esistono solo in questa copia di lavoro. Se sono tanti, è lavoro importante non ancora committato: dillo.
-- **Ipotesi**: quando riporti qualcosa che viene da una voce `ricostruito`, marcalo con "(ipotesi)". Le voci `documento` non vanno marcate.
-- **Età**: se l'ultima voce del diario è più vecchia di tre mesi, dillo.
+- **Uncovered commits**: how many and from when, what they are about according to the commit messages, and that the briefing does not include them. Suggest `/pullmino-wrap` to catch up.
+- **Sessions closed without a wrap** (`status.unwrapped_sessions`): how many and from when. The memory does not know the why of that work.
+- **Uncommitted work** in the repo.
+- **Referenced files that no longer exist**: they are the sign that that part of the memory has aged.
+- **Referenced but unversioned files**: they exist only in this working copy. If there are many, it is important work not yet committed: say so.
+- **Hypotheses**: when you report something that comes from a `ricostruito` entry, mark it "(hypothesis)" (in the memory's language). `documento` entries are not marked.
+- **Age**: if the newest journal entry is older than three months, say so.
 
-Se è tutto a posto, basta una riga: "Memoria aggiornata all'ultimo commit."
+If everything is fine, one line is enough: "Memory up to date with the latest commit."
 
-## Chiusura
+## Wrapping up
 
-1. Registra la visita: `pullmino tour --record-only`.
-2. Termina con una sola riga che propone il passo successivo più sensato: la prima voce di "Da fare", oppure il `wrap` di recupero se la memoria è indietro.
+1. Record the visit: `pullmino tour --record-only`.
+2. End with a single line suggesting the most sensible next step: the first item of "To do", or the catch-up `wrap` if the memory is behind.

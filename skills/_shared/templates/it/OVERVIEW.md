@@ -1,4 +1,4 @@
-# {{NOME}} – Panoramica
+# {{NAME}} – Panoramica
 
 ## In breve
 <!-- pm:id=in-breve -->
