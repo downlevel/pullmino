@@ -12,8 +12,6 @@ PullMino keeps a memory of every software project: what it does, how it is built
 
 The original design spec (in Italian) is [`pullmino.md`](pullmino.md).
 
-> **Language.** PullMino was born in Italian. The memory can be written in any language (`pullmino init --language en`), but CLI messages and the section headings of the memory templates are still in Italian.
-
 ## Status: M2 – session cycle
 
 A CLI (`pullmino`) and three Claude Code skills. No API key: the agent writes the text inside the skills, while the CLI gathers the data and applies the changes with the guarantees below.
@@ -63,6 +61,18 @@ The skills show up in new Claude Code sessions. `install-skills` creates symboli
 Six markdown files: `OVERVIEW.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `JOURNAL.md`, `NEXT.md`, `HOTSPOTS.md`. The format is described in [`skills/_shared/FORMAT.md`](skills/_shared/FORMAT.md).
 
 This repo uses `public` mode even though it is public, on purpose: its memory, in [`.pullmino/`](.pullmino/), is written assuming anyone can read it, and it doubles as an example of what a PullMino memory looks like (see D-007 in [`DECISIONS.md`](.pullmino/DECISIONS.md)). For your own public repos, use `private` if you want to keep personal notes in the memory.
+
+## Language
+
+The CLI speaks English. The memory is written in the language set in its `config.yml`: templates, tour briefing and the `CLAUDE.md` section exist in English (`en`) and Italian (`it`); for other languages the agent starts from the English templates and translates them.
+
+New memories use `language` from the global config, `~/.pullmino/config.yml`, or English if it is not set:
+
+```yaml
+language: it
+```
+
+`pullmino init --language <code>` chooses it for a single project. Section ids and provenance values (`sessione`, `ricostruito`…) are identifiers and stay the same in every language.
 
 ## Session cycle
 

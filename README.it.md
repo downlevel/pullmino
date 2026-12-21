@@ -62,6 +62,18 @@ Sei file markdown: `OVERVIEW.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `JOURNAL.md
 
 Questo repo usa la modalità `public` anche se è pubblico, ed è una scelta: la sua memoria, in [`.pullmino/`](.pullmino/), è scritta pensando che chiunque possa leggerla e serve anche da esempio di come appare una memoria PullMino (vedi D-007 in [`DECISIONS.md`](.pullmino/DECISIONS.md)). Per i tuoi repo pubblici, se nella memoria vuoi scrivere appunti personali, usa `private`.
 
+## Lingua
+
+La CLI parla inglese. La memoria è scritta nella lingua indicata nel suo `config.yml`: modelli, briefing del tour e sezione del `CLAUDE.md` esistono in inglese (`en`) e in italiano (`it`); per le altre lingue l'agente parte dai modelli inglesi e li traduce.
+
+Le memorie nuove usano `language` della config globale, `~/.pullmino/config.yml`, oppure l'inglese se non è impostata. Per avere le memorie in italiano:
+
+```yaml
+language: it
+```
+
+`pullmino init --language <codice>` la sceglie per un singolo progetto. Gli id delle sezioni e i valori di provenienza (`sessione`, `ricostruito`…) sono identificatori e restano uguali in tutte le lingue.
+
 ## Ciclo di sessione
 
 - **Hook** (`pullmino install-hooks`): all'inizio di una sessione di Claude Code PullMino annota il commit di partenza; alla fine, se la sessione ha lasciato commit che il diario non registra, la segna come chiusa senza wrap. `status`, `tour` e la sessione successiva lo segnalano.
