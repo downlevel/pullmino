@@ -1,0 +1,51 @@
+{
+  "name": "pullmino",
+  "version": "0.1.0",
+  "description": "Il pulmino che ti riporta dentro i tuoi progetti: memoria viva dei progetti software",
+  "type": "module",
+  "bin": {
+    "pullmino": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "skills",
+    "README.md",
+    "README.it.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/downlevel/pullmino.git"
+  },
+  "homepage": "https://github.com/downlevel/pullmino#readme",
+  "bugs": {
+    "url": "https://github.com/downlevel/pullmino/issues"
+  },
+  "private": true,
+  "dependencies": {
+    "@inquirer/prompts": "^8.7.5",
+    "commander": "^15.1.0",
+    "diff": "^9.0.0",
+    "picocolors": "^1.1.1",
+    "picomatch": "^4.0.7",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/picomatch": "^4.0.3",
+    "tsup": "^9.0.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0"
+  }
+}

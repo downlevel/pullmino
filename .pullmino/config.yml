@@ -1,0 +1,7 @@
+id: 154159
+name: pullmino
+description: Memoria viva dei progetti software, per rientrarci dopo una pausa
+language: it
+deploy: other
+memory:
+  mode: public

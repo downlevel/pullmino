@@ -1,0 +1,89 @@
+# PullMino 🚐
+
+[English](README.md) · **Italiano**
+
+> Il pulmino che ti riporta dentro i tuoi progetti.
+
+PullMino tiene una memoria di ogni progetto software: cosa fa, com'è fatto, perché è fatto così e dove eri rimasto. È pensato per i progetti sviluppati con l'AI, dove il codice cresce più in fretta della comprensione di chi lo possiede.
+
+La specifica completa è in [`pullmino.md`](pullmino.md).
+
+## Stato: M2 – ciclo di sessione
+
+Una CLI (`pullmino`) e tre skill di Claude Code. Nessuna chiave API: i testi li scrive l'agente nelle skill, la CLI raccoglie i dati e applica le modifiche con le garanzie.
+
+| Skill | Quando | Cosa fa |
+|---|---|---|
+| `/pullmino-bootstrap` | una volta per progetto | crea la memoria, anche di un repo già esistente, e ti intervista su ciò che non si può dedurre |
+| `/pullmino-wrap` | a fine sessione | aggiorna diario, prossimi passi, decisioni, zone fragili |
+| `/pullmino-tour` | quando torni su un progetto | briefing di rientro (`--short` per la versione breve) |
+
+| Comando | Cosa fa |
+|---|---|
+| `pullmino init` | crea config e registro; i contenuti li scrive `/pullmino-bootstrap` |
+| `pullmino status` | memoria aggiornata o no, commit da coprire, sezioni protette |
+| `pullmino check` | verifica formato, file citati, sezioni invecchiate, segreti |
+| `pullmino tour` | briefing di rientro composto dalla memoria, senza LLM |
+| `pullmino context <wrap\|bootstrap>` | prepara per l'agente i dati già filtrati |
+| `pullmino apply` | applica alla memoria le operazioni proposte dall'agente |
+| `pullmino stamp` | aggiunge l'hash alle sezioni di una memoria creata prima della CLI (`--commit [titolo]` committa la sola memoria) |
+| `pullmino sessions` | trascrizioni delle sessioni Claude Code del progetto |
+| `pullmino install-skills` | collega le skill in `~/.claude/skills` |
+| `pullmino install-hooks` | aggiunge a Claude Code gli hook che segnalano le sessioni chiuse senza wrap (`--remove` li toglie) |
+| `pullmino wrap --auto` | wrap di recupero senza sessione interattiva, tramite `claude -p` |
+
+## Installazione
+
+Serve Node.js ≥ 22 e [Claude Code](https://claude.com/claude-code), con un account Claude: il lavoro di scrittura lo fanno le skill dentro le sessioni di Claude Code. PullMino non è pubblicato su npm, si installa dal repo.
+
+```bash
+git clone https://github.com/downlevel/pullmino.git
+cd pullmino
+npm install
+npm run build
+npm link
+pullmino install-skills
+```
+
+Le skill compaiono nelle nuove sessioni di Claude Code. `install-skills` crea link simbolici verso la cartella del repo: se la sposti, rilancia il comando.
+
+## Dove sta la memoria
+
+| Modalità | Cartella | Per |
+|---|---|---|
+| `public` | `.pullmino/` nel repo, versionata | repo privati |
+| `private` | `~/.pullmino/vault/<id>/`, fuori dal repo | repo pubblici |
+
+Sei file markdown: `OVERVIEW.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `JOURNAL.md`, `NEXT.md`, `HOTSPOTS.md`. Il formato è descritto in [`skills/_shared/FORMAT.md`](skills/_shared/FORMAT.md).
+
+Questo repo usa la modalità `public` anche se è pubblico, ed è una scelta: la sua memoria, in [`.pullmino/`](.pullmino/), è scritta pensando che chiunque possa leggerla e serve anche da esempio di come appare una memoria PullMino (vedi D-007 in [`DECISIONS.md`](.pullmino/DECISIONS.md)). Per i tuoi repo pubblici, se nella memoria vuoi scrivere appunti personali, usa `private`.
+
+## Ciclo di sessione
+
+- **Hook** (`pullmino install-hooks`): all'inizio di una sessione di Claude Code PullMino annota il commit di partenza; alla fine, se la sessione ha lasciato commit che il diario non registra, la segna come chiusa senza wrap. `status`, `tour` e la sessione successiva lo segnalano.
+- **Wrap** (`/pullmino-wrap`): il contesto distingue i commit della sessione da quelli fatti fuori, che finiscono in una voce a parte marcata `ricostruito`. Propone gli indizi di possibili decisioni (dipendenze, schema dei dati, deploy, cartelle nate o sparite) e i mesi del diario da compattare.
+- **Recupero** (`pullmino wrap --auto`): scrive una voce `ricostruito` per i commit rimasti fuori, senza fare domande e senza toccare decisioni o sezioni protette.
+
+## Garanzie
+
+- La memoria si modifica solo con `pullmino apply`: ogni sezione ha un'ancora con l'hash del contenuto scritto da PullMino. Se l'hash non corrisponde, la sezione è stata modificata a mano e non viene sovrascritta senza conferma (`--force`).
+- Le eliminazioni richiedono `--allow-delete`.
+- I segreti riconosciuti vengono oscurati prima della scrittura.
+- La memoria ha un commit suo, marcato `[pullmino]`, rifiutato se l'autore git non è configurato.
+
+## Sviluppo
+
+```bash
+npm test
+npm run typecheck
+```
+
+## Limiti noti
+
+- Non ci sono ancora `fleet` e dashboard: arrivano con M3.
+- Senza gli hook installati il wrap non sa quali commit sono nati nella sessione: lo deve distinguere l'agente.
+- Una memoria creata con M0 non ha gli hash: finché non si lancia `pullmino stamp --commit`, le modifiche manuali non sono protette.
+
+## Licenza
+
+[MIT](LICENSE)
