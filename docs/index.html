@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PullMino — a living memory for your projects</title>
+<meta name="description" content="PullMino is a living memory for software built with AI: it records what each project does, how it's built, why, and where you left off. A CLI and Claude Code skills, open source under MIT.">
+<link rel="canonical" href="https://downlevel.github.io/pullmino/">
+<link rel="alternate" hreflang="en" href="https://downlevel.github.io/pullmino/">
+<link rel="alternate" hreflang="it" href="https://downlevel.github.io/pullmino/it/">
+<link rel="alternate" hreflang="x-default" href="https://downlevel.github.io/pullmino/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PullMino">
+<meta property="og:title" content="PullMino — the minibus that takes you back into your projects">
+<meta property="og:description" content="A living memory for software built with AI: what each project does, how it's built, why, and where you left off.">
+<meta property="og:url" content="https://downlevel.github.io/pullmino/">
+<meta property="og:image" content="https://downlevel.github.io/pullmino/assets/logo.png">
+<meta property="og:image:alt" content="PullMino logo: a yellow minibus carrying the OVERVIEW, JOURNAL and NEXT files on its roof rack">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="it_IT">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#FBF7EF">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="wrap site-header">
+  <a class="brand" href="#top" aria-label="PullMino, back to top">
+    <span class="brand-mark"><img src="assets/logo.png" alt="" width="76" height="76"></span>
+    <span class="brand-name">Pull<span>Mino</span></span>
+  </a>
+  <nav class="nav" aria-label="Main">
+    <div class="nav-links">
+      <a href="#memory">The memory</a>
+      <a href="#how-it-works">How it works</a>
+      <a href="#install">Install</a>
+      <a href="#commands">Commands</a>
+    </div>
+    <div class="lang" role="group" aria-label="Language">
+      <span aria-current="page" lang="en" title="English">EN</span>
+      <a href="it/" hreflang="it" lang="it" title="Italiano">IT</a>
+    </div>
+    <a class="btn btn-dark btn-pill" href="https://github.com/downlevel/pullmino">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"></path></svg>
+      GitHub</a>
+  </nav>
+</header>
+
+<main id="main">
+
+<section id="top" class="wrap hero">
+  <div class="hero-text">
+    <p class="badge">CLI + Claude Code skills · open source, MIT</p>
+    <h1>The minibus that takes you back into your projects.</h1>
+    <p class="lead">PullMino is a living memory for software built with AI: it records what each project does, how it’s built, why, and where you left off. For when the code grows faster than you can understand it.</p>
+    <div class="ctas">
+      <a class="btn btn-yellow btn-big" href="#install">Get started in 6 commands</a>
+      <a class="btn btn-dark btn-big" href="https://github.com/downlevel/pullmino">View on GitHub</a>
+    </div>
+    <p class="req">Requires Node.js ≥ 22 and Claude Code. Memories in English or Italian; for other languages the agent translates the templates.</p>
+  </div>
+  <div class="hero-art">
+    <img src="assets/logo.png" width="639" height="640" alt="PullMino logo: a yellow minibus carrying the OVERVIEW, JOURNAL and NEXT files on its roof rack">
+  </div>
+</section>
+
+<section class="dark">
+  <div class="wrap problem">
+    <h2>You come back to a project after three weeks. <span>And you remember nothing.</span></h2>
+    <div class="problem-text">
+      <p>With an agent writing the code, commits pile up faster than your understanding. Decisions stay buried in chats, and the fragile spots live in nobody’s head.</p>
+      <p>PullMino keeps the logbook: at the end of every session it updates the project’s memory, and when you come back it briefs you so you can pick up where you left off.</p>
+    </div>
+  </div>
+</section>
+
+<section id="memory" class="wrap section">
+  <div class="section-head">
+    <p class="eyebrow">The memory</p>
+    <h2>Six markdown files, on the roof rack.</h2>
+    <p class="muted">Plain text, versionable, readable by you and by the agent. The format is described in <a href="https://github.com/downlevel/pullmino/blob/main/skills/_shared/FORMAT.md"><code>skills/_shared/FORMAT.md</code></a>.</p>
+  </div>
+  <div class="grid">
+    <div class="card"><code class="card-file">OVERVIEW.md</code><h3>What it does</h3><p>The project’s purpose and who it’s for, in a few lines.</p></div>
+    <div class="card"><code class="card-file">ARCHITECTURE.md</code><h3>How it’s built</h3><p>Components, flows and the key files in the code.</p></div>
+    <div class="card"><code class="card-file">DECISIONS.md</code><h3>Why</h3><p>The choices made and the reasons behind them, before they get lost.</p></div>
+    <div class="card"><code class="card-file">JOURNAL.md</code><h3>What happened</h3><p>The session journal, commit by commit.</p></div>
+    <div class="card"><code class="card-file">NEXT.md</code><h3>Where you left off</h3><p>Next steps, ready for the following session.</p></div>
+    <div class="card"><code class="card-file">HOTSPOTS.md</code><h3>Fragile areas</h3><p>The parts of the code to handle with care.</p></div>
+  </div>
+</section>
+
+<section id="how-it-works" class="sand">
+  <div class="wrap section">
+    <div class="section-head">
+      <p class="eyebrow">How it works</p>
+      <h2>Three stops, three Claude Code skills.</h2>
+    </div>
+    <div class="grid">
+      <div class="step"><span class="step-n">1</span><code class="step-cmd">/pullmino-bootstrap</code><p class="step-when">Once per project</p><p>Creates the memory, even on an existing repo, and only asks you what can’t be inferred from the code.</p></div>
+      <div class="step"><span class="step-n">2</span><code class="step-cmd">/pullmino-wrap</code><p class="step-when">At the end of a session</p><p>Updates the journal, next steps, decisions and fragile areas. Separates the session’s commits from outside ones and suggests decisions to record.</p></div>
+      <div class="step"><span class="step-n">3</span><code class="step-cmd">/pullmino-tour</code><p class="step-when">When you come back</p><p>A re-entry briefing to pick up the thread. Add <code>--short</code> for the short version.</p></div>
+    </div>
+    <div class="note">
+      <p class="note-title">Forgot to wrap?</p>
+      <p>Session hooks record the starting commit and warn you if you close without updating the journal. <code>pullmino wrap --auto</code> catches up on missed commits as reconstructed entries, without touching decisions or protected sections.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap two-col">
+  <div class="col">
+    <p class="eyebrow">Guarantees</p>
+    <h2>The memory doesn’t break on its own.</h2>
+    <ul class="checks">
+      <li><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#17707C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>Every change goes through <code>pullmino apply</code>, never edited directly by the agent.</span></li>
+      <li><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#17707C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>Sections carry content hashes: your manual edits are detected and never overwritten without <code>--force</code>.</span></li>
+      <li><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#17707C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>Deletions require <code>--allow-delete</code>.</span></li>
+      <li><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#17707C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>Detected secrets are redacted.</span></li>
+      <li><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#17707C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>Memory commits are tagged <code>[pullmino]</code>.</span></li>
+    </ul>
+  </div>
+  <div class="col">
+    <p class="eyebrow">Where it lives</p>
+    <h2>In the repo, or outside it.</h2>
+    <div class="store"><p class="store-mode">public</p><code>.pullmino/</code><p>Inside the repository, versioned with the code. Meant for private repos.</p></div>
+    <div class="store"><p class="store-mode">private</p><code>~/.pullmino/vault/&lt;id&gt;/</code><p>Outside the repository, on your machine. Meant for public repos.</p></div>
+  </div>
+</section>
+
+<section id="install" class="dark">
+  <div class="wrap install">
+    <div class="install-text">
+      <p class="eyebrow">Install</p>
+      <h2>All aboard.</h2>
+      <p>PullMino isn’t on npm yet: you install it from source. You need Node.js 22 or later and Claude Code.</p>
+      <p>Memories are written in English by default. For Italian, set <code>language: it</code> in <code>~/.pullmino/config.yml</code>, or for a single project run <code>pullmino init --language it</code>.</p>
+    </div>
+<pre class="terminal"><code><span class="prompt">$ </span>git clone https://github.com/downlevel/pullmino.git
+<span class="prompt">$ </span>cd pullmino
+<span class="prompt">$ </span>npm install
+<span class="prompt">$ </span>npm run build
+<span class="prompt">$ </span>npm link
+<span class="prompt">$ </span>pullmino install-skills</code></pre>
+  </div>
+</section>
+
+<section id="commands" class="wrap section">
+  <div class="section-head">
+    <p class="eyebrow">The CLI</p>
+    <h2>Every command.</h2>
+  </div>
+  <div class="cmds">
+    <div class="cmd"><code>pullmino init</code><span>Creates the config and the registry entry.</span></div>
+    <div class="cmd"><code>pullmino status</code><span>Is the memory current? Uncovered commits, protected sections.</span></div>
+    <div class="cmd"><code>pullmino check</code><span>Checks format, referenced files, stale sections and secrets.</span></div>
+    <div class="cmd"><code>pullmino tour</code><span>The re-entry briefing, without an LLM.</span></div>
+    <div class="cmd"><code>pullmino context &lt;wrap|bootstrap&gt;</code><span>Prepares filtered data for the agent.</span></div>
+    <div class="cmd"><code>pullmino apply</code><span>Applies the agent’s proposed operations to the memory.</span></div>
+    <div class="cmd"><code>pullmino stamp</code><span>Adds hashes to older memories.</span></div>
+    <div class="cmd"><code>pullmino sessions</code><span>Lists the project’s Claude Code sessions.</span></div>
+    <div class="cmd"><code>pullmino install-skills</code><span>Links the skills into <code>~/.claude/skills</code>.</span></div>
+    <div class="cmd"><code>pullmino install-hooks</code><span>Installs the end-of-session hooks (<code>--remove</code> to take them out).</span></div>
+    <div class="cmd"><code>pullmino wrap --auto</code><span>Catch-up wrap through <code>claude -p</code>, with no interactive session.</span></div>
+  </div>
+  <p class="soon"><strong>Coming in M3:</strong> the <code>fleet</code> command and a dashboard for all your projects.</p>
+</section>
+
+<section class="wrap cta-wrap">
+  <div class="cta">
+    <div>
+      <h2>The minibus is leaving. There’s room.</h2>
+      <p>Code, issues and contributions are on GitHub.</p>
+    </div>
+    <a class="btn btn-dark btn-big" href="https://github.com/downlevel/pullmino">downlevel/pullmino</a>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>PullMino · released under the <a href="https://github.com/downlevel/pullmino/blob/main/LICENSE">MIT license</a></span>
+    <span>TypeScript · Node.js ≥ 22 · Claude Code</span>
+  </div>
+</footer>
+</body>
+</html>
