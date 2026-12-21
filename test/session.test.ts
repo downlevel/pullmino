@@ -75,7 +75,9 @@ describe('session hooks', () => {
     expect(getStatus(target()).memory!.unwrapped_sessions).toHaveLength(1);
 
     // Resumed: the start stays the first one and the session is no longer flagged as closed without a wrap.
-    runHook('session-start', hookInput('s1'));
+    const hello = runHook('session-start', hookInput('s1'));
+    expect(hello).not.toContain('closed without /pullmino-wrap');
+    expect(hello).toContain('does not record 1 commit yet');
     const m = getStatus({ ...target(), session: 's1' }).memory!;
     expect(m.current_session?.head).toBe(first);
     expect(m.current_session?.ended_at).toBeUndefined();

@@ -30,15 +30,16 @@ export function runHook(event: HookEvent, rawInput: string, now = new Date()): s
     const target = { cwd: input.cwd };
     const { root, memory } = loadProject(target);
     if (!memory) return '';
-    const status = getStatus(target).memory;
-    if (!status) return '';
-
     if (event === 'session-end') {
-      recordSessionEnd(memory.config.id, root, input.session_id, status.pending_commits, now);
+      const status = getStatus(target).memory;
+      if (status) recordSessionEnd(memory.config.id, root, input.session_id, status.pending_commits, now);
       return '';
     }
 
+    // Recorded before reading the status: a resumed session must not be counted among those closed without a wrap.
     recordSessionStart(memory.config.id, root, input.session_id, now);
+    const status = getStatus(target).memory;
+    if (!status) return '';
     const lines: string[] = [];
     if (status.unwrapped_sessions.length) {
       const n = status.unwrapped_sessions.length;
