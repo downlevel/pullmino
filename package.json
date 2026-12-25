@@ -1,7 +1,7 @@
 {
   "name": "pullmino",
   "version": "0.1.0",
-  "description": "Il pulmino che ti riporta dentro i tuoi progetti: memoria viva dei progetti software",
+  "description": "A living memory for software built with AI: what each project does, how it's built, why, and where you left off",
   "type": "module",
   "bin": {
     "pullmino": "dist/cli.js"

@@ -10,9 +10,7 @@
 
 PullMino keeps a memory of every software project: what it does, how it is built, why it is built that way, and where you left off. It is meant for projects developed with AI, where the code grows faster than its owner's understanding of it.
 
-The original design spec (in Italian) is [`pullmino.md`](pullmino.md).
-
-## Status: M2 – session cycle
+## What's in it
 
 A CLI (`pullmino`) and three Claude Code skills. No API key: the agent writes the text inside the skills, while the CLI gathers the data and applies the changes with the guarantees below.
 
@@ -24,7 +22,7 @@ A CLI (`pullmino`) and three Claude Code skills. No API key: the agent writes th
 
 | Command | What it does |
 |---|---|
-| `pullmino init` | creates the config and the registry entry; `/pullmino-bootstrap` writes the content |
+| `pullmino init` | creates the config and the registry entry; `/pullmino-bootstrap` writes the content. Without `--mode` the memory goes in the repo: it warns you if the repo is, or may be, public |
 | `pullmino status` | whether the memory is up to date, commits still to cover, protected sections |
 | `pullmino check` | checks format, referenced files, stale sections, secrets |
 | `pullmino tour` | re-entry briefing built from the memory, without an LLM |
@@ -47,7 +45,10 @@ npm install
 npm run build
 npm link
 pullmino install-skills
+pullmino install-hooks
 ```
+
+`install-hooks` is optional but recommended: it adds two hooks to your global Claude Code settings, so that sessions closed without a wrap are flagged. `pullmino install-hooks --remove` takes them out.
 
 The skills show up in new Claude Code sessions. `install-skills` creates symbolic links to the repo folder: if you move it, run the command again.
 
@@ -94,11 +95,14 @@ npm test
 npm run typecheck
 ```
 
+The original design spec, in Italian, is [`pullmino.md`](pullmino.md).
+
 ## Known limits
 
-- `fleet` and the dashboard are not there yet: they come with M3.
+- PullMino is young (0.1.0). It is developed on Linux; Windows is untested, and the skills rely on symbolic links.
+- An overview of all your projects (`fleet`) and a dashboard are planned, not there yet.
 - Without the hooks installed, the wrap cannot tell which commits were made in the session: the agent has to work it out.
-- A memory created with M0 has no hashes: until you run `pullmino stamp --commit`, manual edits are not protected.
+- A memory created before the CLI existed has no hashes: until you run `pullmino stamp --commit`, manual edits are not protected.
 
 ## License
 

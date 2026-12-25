@@ -10,9 +10,7 @@
 
 PullMino tiene una memoria di ogni progetto software: cosa fa, com'è fatto, perché è fatto così e dove eri rimasto. È pensato per i progetti sviluppati con l'AI, dove il codice cresce più in fretta della comprensione di chi lo possiede.
 
-La specifica completa è in [`pullmino.md`](pullmino.md).
-
-## Stato: M2 – ciclo di sessione
+## Cosa contiene
 
 Una CLI (`pullmino`) e tre skill di Claude Code. Nessuna chiave API: i testi li scrive l'agente nelle skill, la CLI raccoglie i dati e applica le modifiche con le garanzie.
 
@@ -24,7 +22,7 @@ Una CLI (`pullmino`) e tre skill di Claude Code. Nessuna chiave API: i testi li 
 
 | Comando | Cosa fa |
 |---|---|
-| `pullmino init` | crea config e registro; i contenuti li scrive `/pullmino-bootstrap` |
+| `pullmino init` | crea config e registro; i contenuti li scrive `/pullmino-bootstrap`. Senza `--mode` la memoria va nel repo: ti avvisa se il repo è, o potrebbe essere, pubblico |
 | `pullmino status` | memoria aggiornata o no, commit da coprire, sezioni protette |
 | `pullmino check` | verifica formato, file citati, sezioni invecchiate, segreti |
 | `pullmino tour` | briefing di rientro composto dalla memoria, senza LLM |
@@ -47,7 +45,10 @@ npm install
 npm run build
 npm link
 pullmino install-skills
+pullmino install-hooks
 ```
+
+`install-hooks` è facoltativo ma consigliato: aggiunge due hook alle impostazioni globali di Claude Code, così le sessioni chiuse senza wrap vengono segnalate. `pullmino install-hooks --remove` li toglie.
 
 Le skill compaiono nelle nuove sessioni di Claude Code. `install-skills` crea link simbolici verso la cartella del repo: se la sposti, rilancia il comando.
 
@@ -94,11 +95,14 @@ npm test
 npm run typecheck
 ```
 
+La specifica iniziale è in [`pullmino.md`](pullmino.md).
+
 ## Limiti noti
 
-- Non ci sono ancora `fleet` e dashboard: arrivano con M3.
+- PullMino è giovane (0.1.0). È sviluppato su Linux; su Windows non è stato provato, e le skill si basano su link simbolici.
+- Una vista d'insieme di tutti i progetti (`fleet`) e una dashboard sono previste, ma non ci sono ancora.
 - Senza gli hook installati il wrap non sa quali commit sono nati nella sessione: lo deve distinguere l'agente.
-- Una memoria creata con M0 non ha gli hash: finché non si lancia `pullmino stamp --commit`, le modifiche manuali non sono protette.
+- Una memoria creata prima della CLI non ha gli hash: finché non si lancia `pullmino stamp --commit`, le modifiche manuali non sono protette.
 
 ## Licenza
 

@@ -2,7 +2,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { commit, seedMemory, useSandbox } from './helpers.js';
+import { commit, seedMemory, sh, useSandbox } from './helpers.js';
 
 const cli = path.resolve('dist/cli.js');
 
@@ -13,6 +13,31 @@ describe('built CLI', () => {
   });
   const run = (args: string[], input?: string) =>
     spawnSync('node', [cli, ...args], { encoding: 'utf8', input, env: { ...process.env, PULLMINO_HOME: box.home, NO_COLOR: '1' } });
+
+  it('init warns about a memory in a repo that is or may be public, unless the mode was chosen', () => {
+    commit(box.repo, 'first', { 'src/a.js': 'a' });
+    const bin = path.join(box.dir, 'bin');
+    fs.mkdirSync(bin);
+    const init = (visibility: string | null, ...args: string[]) => {
+      fs.writeFileSync(path.join(bin, 'gh'), visibility ? `#!/bin/sh\necho ${visibility}\n` : '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+      fs.rmSync(path.join(box.repo, '.pullmino'), { recursive: true, force: true });
+      const r = spawnSync('node', [cli, '-C', box.repo, 'init', '--yes', ...args], {
+        encoding: 'utf8',
+        env: { ...process.env, PULLMINO_HOME: box.home, NO_COLOR: '1', PATH: `${bin}${path.delimiter}${process.env.PATH}` },
+      });
+      expect(r.status).toBe(0);
+      return r.stdout;
+    };
+    expect(init('PUBLIC')).not.toContain('! ');
+    sh(box.repo, 'remote', 'add', 'origin', 'git@github.com:me/demo.git');
+    expect(init('PUBLIC')).toContain('! this repo is public on GitHub');
+    expect(init(null)).toContain('may be public');
+    expect(init('PRIVATE')).not.toContain('! ');
+    expect(init('PUBLIC', '--mode', 'public')).not.toContain('! ');
+    // The way out suggested by the warning works.
+    expect(init('PUBLIC', '--mode', 'private')).toContain('private mode');
+    expect(fs.existsSync(path.join(box.repo, '.pullmino'))).toBe(false);
+  });
 
   it('status --json, apply from standard input and exit codes', () => {
     const head = commit(box.repo, 'first', { 'src/a.js': 'a' });

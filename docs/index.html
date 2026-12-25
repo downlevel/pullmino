@@ -14,11 +14,13 @@
 <meta property="og:title" content="PullMino — the minibus that takes you back into your projects">
 <meta property="og:description" content="A living memory for software built with AI: what each project does, how it's built, why, and where you left off.">
 <meta property="og:url" content="https://downlevel.github.io/pullmino/">
-<meta property="og:image" content="https://downlevel.github.io/pullmino/assets/logo.png">
-<meta property="og:image:alt" content="PullMino logo: a yellow minibus carrying the OVERVIEW, JOURNAL and NEXT files on its roof rack">
+<meta property="og:image" content="https://downlevel.github.io/pullmino/assets/social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PullMino: the minibus that takes you back into your projects">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="it_IT">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FBF7EF">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -58,7 +60,7 @@
     <h1>The minibus that takes you back into your projects.</h1>
     <p class="lead">PullMino is a living memory for software built with AI: it records what each project does, how it’s built, why, and where you left off. For when the code grows faster than you can understand it.</p>
     <div class="ctas">
-      <a class="btn btn-yellow btn-big" href="#install">Get started in 6 commands</a>
+      <a class="btn btn-yellow btn-big" href="#install">Get started in 7 commands</a>
       <a class="btn btn-dark btn-big" href="https://github.com/downlevel/pullmino">View on GitHub</a>
     </div>
     <p class="req">Requires Node.js ≥ 22 and Claude Code. Memories in English or Italian; for other languages the agent translates the templates.</p>
@@ -139,13 +141,15 @@
       <h2>All aboard.</h2>
       <p>PullMino isn’t on npm yet: you install it from source. You need Node.js 22 or later and Claude Code.</p>
       <p>Memories are written in English by default. For Italian, set <code>language: it</code> in <code>~/.pullmino/config.yml</code>, or for a single project run <code>pullmino init --language it</code>.</p>
+      <p>The last command is optional: it adds two hooks to your Claude Code settings that flag sessions closed without a wrap.</p>
     </div>
 <pre class="terminal"><code><span class="prompt">$ </span>git clone https://github.com/downlevel/pullmino.git
 <span class="prompt">$ </span>cd pullmino
 <span class="prompt">$ </span>npm install
 <span class="prompt">$ </span>npm run build
 <span class="prompt">$ </span>npm link
-<span class="prompt">$ </span>pullmino install-skills</code></pre>
+<span class="prompt">$ </span>pullmino install-skills
+<span class="prompt">$ </span>pullmino install-hooks</code></pre>
   </div>
 </section>
 
@@ -167,7 +171,7 @@
     <div class="cmd"><code>pullmino install-hooks</code><span>Installs the end-of-session hooks (<code>--remove</code> to take them out).</span></div>
     <div class="cmd"><code>pullmino wrap --auto</code><span>Catch-up wrap through <code>claude -p</code>, with no interactive session.</span></div>
   </div>
-  <p class="soon"><strong>Coming in M3:</strong> the <code>fleet</code> command and a dashboard for all your projects.</p>
+  <p class="soon"><strong>Coming next:</strong> the <code>fleet</code> command and a dashboard for all your projects.</p>
 </section>
 
 <section class="wrap cta-wrap">

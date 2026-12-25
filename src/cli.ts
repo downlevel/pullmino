@@ -10,7 +10,7 @@ import { printApply, runApply } from './commands/apply.js';
 import { printCheck, runCheck } from './commands/check.js';
 import { contextBootstrap, contextWrap } from './commands/context.js';
 import { HOOK_EVENTS, installHooks, runHook, type HookEvent } from './commands/hook.js';
-import { detectDefaults, runInit, type InitOptions } from './commands/init.js';
+import { detectDefaults, publicModeWarning, repoVisibility, runInit, type InitOptions } from './commands/init.js';
 import { commitStamp, installSkills, runStamp } from './commands/misc.js';
 import { listSessions, sessionUserMessages } from './commands/sessions.js';
 import { getStatus, printStatus } from './commands/status.js';
@@ -109,7 +109,7 @@ program
   .option('--description <text>')
   .option('--language <code>', 'language of the memory (default: `language` in ~/.pullmino/config.yml, otherwise en)')
   .option('--deploy <where>', 'where it runs: vps, vercel, raspberry, local… (free text)')
-  .option('--mode <mode>', 'public (memory in the repo) | private (memory in ~/.pullmino/vault)')
+  .option('--mode <mode>', 'public (memory in the repo, the default) | private (memory in ~/.pullmino/vault)')
   .option('--templates', 'also write the six files from the templates, to fill in by hand')
   .option('--claude-md', 'add the PullMino section to CLAUDE.md')
   .option('-y, --yes', 'no questions: use the detected values for anything missing')
@@ -125,6 +125,7 @@ program
       options.language ??= await input({ message: 'Language of the memory (en, it…)', default: readGlobalConfig().language });
       options.mode ??= await select<Mode>({
         message: 'Where to keep the memory',
+        default: repoVisibility(resolveRoot(target())) === 'public' ? 'private' : 'public',
         choices: [
           { value: 'public', name: 'public — in the repo, in .pullmino/ (for private repos)' },
           { value: 'private', name: 'private — outside the repo, in ~/.pullmino/vault (for public repos)' },
@@ -133,10 +134,12 @@ program
       if (opts.claudeMd === undefined) options.claudeMd = await confirm({ message: 'Add the PullMino section to CLAUDE.md?', default: true });
     }
     const result = runInit(options);
-    if (wantsJson()) return json(result);
+    const warning = options.mode ? null : publicModeWarning(result.root);
+    if (wantsJson()) return json({ ...result, ...(warning ? { warning } : {}) });
     console.log(`${pc.green('✓')} Memory created in ${result.memory_dir} (${result.config.memory.mode} mode, language ${result.config.language}, id ${result.config.id})`);
     console.log(`  Files written: ${result.files_written.join(', ')}`);
     if (result.claude_md !== 'not requested') console.log(`  Section in CLAUDE.md: ${result.claude_md}`);
+    if (warning) console.log(`${pc.yellow('!')} ${warning}`);
     console.log('  Next step: /pullmino-bootstrap in Claude Code to write the content.');
   });
 

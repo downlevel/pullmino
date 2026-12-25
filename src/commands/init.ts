@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { readGlobalConfig, serializeProjectConfig, type Mode, type ProjectConfig } from '../core/config.js';
 import { PullminoError } from '../core/errors.js';
 import { packageRoot, vaultDir, writeFileAtomic } from '../core/paths.js';
@@ -45,6 +46,34 @@ export function detectDefaults(root: string): { name: string; description?: stri
   if (fs.existsSync(path.join(root, 'vercel.json')) || fs.existsSync(path.join(root, '.vercel'))) deploy = 'vercel';
   else if ((git(['ls-files'], root) ?? '').split('\n').some((f) => /\.service$|nginx|Caddyfile|^docker-compose\.ya?ml$/i.test(f))) deploy = 'vps';
   return { name, ...(description ? { description } : {}), deploy };
+}
+
+/** Visibility of the GitHub repo behind `origin`, asked to `gh`. `none` without a remote, `unknown` if it cannot tell. */
+export function repoVisibility(root: string): 'public' | 'private' | 'unknown' | 'none' {
+  const remote = git(['remote', 'get-url', 'origin'], root);
+  if (!remote) return 'none';
+  const repo = /github\.com[/:]([^/]+\/[^/]+?)(?:\.git)?\/?$/i.exec(remote)?.[1];
+  if (!repo) return 'unknown';
+  try {
+    const out = execFileSync('gh', ['repo', 'view', repo, '--json', 'visibility', '--jq', '.visibility'], {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      timeout: 5000,
+    }).trim();
+    if (out === 'PUBLIC') return 'public';
+    return out === 'PRIVATE' || out === 'INTERNAL' ? 'private' : 'unknown';
+  } catch {
+    return 'unknown';
+  }
+}
+
+/** Warning for a memory that ended up in the repo because nobody chose the mode. */
+export function publicModeWarning(root: string): string | null {
+  const visibility = repoVisibility(root);
+  if (visibility === 'none' || visibility === 'private') return null;
+  const why = visibility === 'public' ? 'this repo is public on GitHub' : 'this repo has a remote and may be public';
+  return `${why}: once pushed, the memory in .pullmino/ is readable by anyone who can see the repo. To keep it outside, delete .pullmino/ and run \`pullmino init --mode private\`.`;
 }
 
 /** The CLAUDE.md section, in the memory's language. */
