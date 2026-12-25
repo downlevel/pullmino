@@ -10,7 +10,7 @@ Due livelli con compiti separati:
 Ogni skill chiede i dati alla CLI (`pullmino context`, `pullmino tour --json`), poi scrive un elenco di operazioni che `pullmino apply` applica ai sei file markdown. Le skill non modificano mai la memoria direttamente. Le regole sono in `skills/_shared/FORMAT.md`.
 
 ## Moduli
-<!-- pm:id=moduli hash=0424b50b -->
+<!-- pm:id=moduli hash=8887c0c6 -->
 Skill:
 - `skills/pullmino-bootstrap/SKILL.md` – prima memoria di un progetto, anche esistente: scansione, storia git, intervista, scrittura.
 - `skills/pullmino-wrap/SKILL.md` – chiusura di sessione: unico momento in cui la memoria viene aggiornata. Ha una modalità `--auto` senza domande.
@@ -30,6 +30,10 @@ CLI:
 - `src/git/` – chiamate a git e commit della memoria.
 - `src/safety/` – filtro dei segreti e file da non leggere.
 - `test/` – test con Vitest, su repo git temporanei.
+- `.github/workflows/ci.yml` – a ogni push su `main` e a ogni pull request: controllo dei tipi, build e test con Node 22 e 24.
+
+Sito:
+- `docs/` – pagine statiche in inglese (`docs/index.html`) e in italiano (`docs/it/index.html`), senza JavaScript e con i font serviti in locale. GitHub Pages le pubblica da `main` a ogni push.
 
 `FORMAT.md` e `templates` sono condivisi tra le skill con link simbolici relativi.
 

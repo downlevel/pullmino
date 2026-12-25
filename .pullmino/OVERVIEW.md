@@ -24,5 +24,7 @@ Installazione, dalla radice del repo: `npm install`, `npm run build`, `npm link`
 Nessuna variabile d'ambiente e nessuna chiave API.
 
 ## Dove gira
-<!-- pm:id=deploy hash=b16947a5 -->
+<!-- pm:id=deploy hash=a8301a45 -->
 In locale, sulla macchina dove si sviluppa. I dati fuori dai repo stanno in `~/.pullmino/` (registro dei progetti, stato locale, vault delle memorie private).
+
+Il sito del progetto è su GitHub Pages, https://downlevel.github.io/pullmino/, pubblicato dalla cartella `docs/` a ogni push su `main`.

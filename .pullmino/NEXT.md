@@ -1,22 +1,20 @@
 # pullmino – Prossimi passi
 
 ## Dove sono rimasto
-<!-- pm:id=punto hash=b9242b0d -->
-Dal 2026-12-21 PullMino è pubblico su GitHub (D-010): licenza MIT, README principale in inglese, logo nel README, storia ripartita da un commit unico. Nello stesso giorno CLI, skill e modelli sono passati all'inglese; la memoria segue la sua lingua (D-011).
+<!-- pm:id=punto hash=e8f6cf4a -->
+PullMino è pubblico su GitHub (D-010) e pronto per un primo lancio piccolo. Il sito è online, l'installazione da zero è stata provata il 2026-12-25, i test girano da soli su GitHub e `pullmino init` avvisa se la memoria sta per finire in un repo pubblico.
 
-M2 è scritta, committata e provata in un repo temporaneo: hook di sessione, wrap che separa i commit fatti fuori sessione, indizi di decisioni, compattazione del diario, `pullmino wrap --auto`. Su PullMino stesso gli hook e la divisione dei commit sono stati provati in sessioni vere il 2026-12-21: un commit fatto fuori da Claude Code finisce tra quelli fatti fuori, una sessione chiusa senza wrap viene segnalata, e una sessione chiusa e ripresa conserva il suo inizio.
+M2 è in uso. Bootstrap attraverso la CLI, wrap veri e hook di sessione hanno funzionato su altri progetti. Manca una prova reale di `pullmino wrap --auto`.
 
-Le prove sul campo di M1 restano da fare: manca un wrap vero, con contenuto, su un altro repo, e il bootstrap attraverso la CLI non ha ancora girato su un repo reale.
-
-Il tour ha girato una volta su un progetto vero, il 2026-11-14, subito dopo il bootstrap. Il criterio di M0 resta aperto, perché chiede un tour dopo almeno una settimana di pausa.
+I tour fatti finora sono serviti, ma il criterio di M0 resta aperto: chiede un tour dopo almeno una settimana di pausa, e il più vicino è avvenuto dopo circa sei giorni.
 
 ## Da fare
-<!-- pm:id=da-fare hash=0d13e300 -->
-- [ ] Usare `/pullmino-wrap` alla fine della prossima sessione di lavoro vera su uno degli altri progetti con una memoria e controllare il risultato con `pullmino check`.
+<!-- pm:id=da-fare hash=b6c4bca8 -->
+- [ ] Lanciare `/pullmino-tour` su un progetto fermo da almeno una settimana e ricavarne una demo (GIF o esempio) per README e sito, senza dati privati. Annotare cosa manca o è di troppo nel briefing: chiude anche il criterio di M0.
+- [ ] Creare la release `v0.1.0` su GitHub, dopo la demo.
+- [ ] Scrivere il primo post di presentazione e raccogliere i riscontri prima di allargare la promozione.
 - [ ] Provare `pullmino wrap --auto` su un repo reale con commit rimasti fuori dalla memoria, e leggere con `git diff` cosa ha scritto.
-- [ ] Provare `/pullmino-bootstrap` attraverso la CLI su un repo nuovo e controllare il risultato con `pullmino check`.
-- [ ] Dal 2026-11-21, provare `/pullmino-tour` sul progetto del primo tour e annotare cosa manca o cosa è di troppo nel briefing. È il criterio che chiude M0.
-- [ ] Correggere formato, skill e CLI in base a queste prove. Poi M3 (la flotta): vedi la roadmap in `pullmino.md`.
+- [ ] Correggere formato, skill e CLI in base a prove e riscontri. Poi M3 (la flotta): vedi la roadmap in `pullmino.md`.
 
 ## Non funziona
 <!-- pm:id=rotto hash=5e4c8500 -->

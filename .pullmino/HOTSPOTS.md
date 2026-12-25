@@ -43,3 +43,9 @@ Punti dove fare attenzione prima di mettere mano al codice.
 **Dove:** `src/memory/lang.ts`, `skills/_shared/templates/`, `src/commands/tour.ts`
 **Problema:** una lingua della memoria vive in tre posti: i testi in `src/memory/lang.ts`, i modelli in una cartella per lingua, e le etichette di `HOTSPOTS.md` che il tour legge per riconoscere "dove" e "attenzione a". Gli id delle sezioni e le provenienze invece restano italiani in ogni lingua, perché il codice li cerca per nome.
 **Attenzione a:** per aggiungere una lingua servono tutti e tre; cambiare un id o un'etichetta in un modello rompe il tour o le memorie già scritte.
+
+## Il pacchetto npm sarebbe incompleto
+<!-- pm:id=pacchetto-npm hash=4a8004b4 -->
+**Dove:** `package.json`, `skills/pullmino-bootstrap/FORMAT.md` e gli altri link simbolici tra le skill
+**Problema:** `npm pack` esclude i link simbolici. In un pacchetto npm alle skill mancherebbero `FORMAT.md` e i modelli, e non funzionerebbero. Oggi non succede perché si installa dal repo e `"private": true` impedisce la pubblicazione.
+**Attenzione a:** prima di pubblicare su npm sostituire i link con copie fatte in fase di build, e provare l'installazione dal pacchetto.

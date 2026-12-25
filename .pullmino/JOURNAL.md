@@ -2,6 +2,21 @@
 
 Dalla voce più recente alla più vecchia. Una voce per sessione di lavoro.
 
+## 2026-12-25 · Verifica prima della promozione, avviso sui repo pubblici e test automatici
+<!-- pm:entry head=f76a359 source=sessione hash=ee44b25c -->
+- Controllato se il progetto è pronto per essere promosso: installazione da zero seguendo il README su un clone pulito, sito, segreti nella storia git. Nessun blocco; la mancanza più importante è una demo che mostri il tour.
+- `pullmino init` senza `--mode` mette la memoria nel repo: ora avvisa se il repo è, o potrebbe essere, pubblico, perché qualcuno potrebbe pubblicare appunti personali senza saperlo. La visibilità si chiede a `gh`; nella procedura guidata, su un repo pubblico la scelta proposta è `private` (`src/commands/init.ts`, `src/cli.ts`). Il valore predefinito resta `public`.
+- `pullmino install-hooks` è entrato nei passi di installazione di README e sito: prima chi installava non avrebbe avuto l'avviso delle sessioni senza wrap. Tolte le sigle delle milestone, che a un estraneo non dicono nulla; dichiarato che Windows non è stato provato.
+- Aggiunti i test automatici su GitHub (`.github/workflows/ci.yml`), passati alla prima esecuzione, e l'immagine per le anteprime social (`docs/assets/social.png`), caricata anche nelle impostazioni del repo.
+- Emerso che un pacchetto npm sarebbe incompleto, per via dei link simbolici tra le skill: annotato tra le zone fragili.
+- Riviste le prove sul campo: bootstrap attraverso la CLI e wrap con contenuto risultano fatti su altri progetti, e lì `pullmino check` non dà errori. L'utente conferma che i tour fatti gli sono serviti, ma nessuno è avvenuto dopo una settimana piena di pausa: il più vicino, il 2026-12-12, dopo circa sei giorni.
+
+## 2026-12-21 · Sito del progetto su GitHub Pages
+<!-- pm:entry head=f76a359 source=ricostruito hash=8f364687 -->
+- Pubblicato il sito in inglese e in italiano (`docs/index.html`, `docs/it/index.html`), convertito dal prototipo di Claude Design in pagine statiche: niente JavaScript, font e logo serviti in locale. I due README rimandano al sito.
+- `homepage` in `package.json` punta al sito.
+- Loghi trasparenti nell'intestazione (solo il pulmino) e in apertura (pulmino con la scritta), in WebP con PNG di riserva; favicon rigenerate dal pulmino trasparente.
+
 ## 2026-12-21 · Pubblicazione su GitHub, traduzione in inglese e sessioni riprese
 <!-- pm:entry head=71e1ff6 source=sessione hash=b2421bec -->
 - Preparato il repo per renderlo pubblico: licenza MIT (`LICENSE`), link al repo in `package.json`, README con installazione da `git clone` e il motivo per cui questo repo tiene la memoria in modalità `public` (D-007).
